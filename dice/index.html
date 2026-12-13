@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Five Dice - Family Games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Family Games">
+<meta name="theme-color" content="#1f6f4a">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="dice.css">
+</head>
+<body>
+<header id="toolbar">
+  <a class="btn" href="../">Home</a>
+  <button class="btn" id="btn-new">New Game</button>
+  <button class="btn" id="btn-undo">Undo</button>
+  <button class="btn" id="btn-settings" aria-label="Settings">Settings</button>
+  <span class="spacer"></span>
+  <span class="info" id="round-info"></span>
+</header>
+
+<main id="game">
+  <section id="play">
+    <div id="banner"></div>
+    <div id="dice" role="group" aria-label="Dice"></div>
+    <button class="roll" id="btn-roll">Roll (3 left)</button>
+    <p id="hint"></p>
+  </section>
+  <section id="card-wrap"><table id="card"></table></section>
+</main>
+
+<div class="overlay" id="settings" hidden>
+  <div class="panel">
+    <h2 id="set-title">Settings</h2>
+    <div class="seg-label">Players</div>
+    <div class="seg" id="seg-players"></div>
+    <p class="note" id="set-note">Changing the number of players starts a new game.</p>
+    <div id="names"></div>
+    <p class="stats" id="set-stats">Games played: <b id="st-played">0</b><br>Best score: <b id="st-best">0</b></p>
+    <div class="actions">
+      <button class="btn dark" id="btn-reset-stats">Reset stats</button>
+      <button class="btn dark primary" id="btn-close-settings">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="over" hidden>
+  <div class="panel">
+    <h2 id="over-title">Game over</h2>
+    <div id="over-scores"></div>
+    <p id="over-best" class="newbest" hidden>New best!</p>
+    <p id="over-stats" class="stats"></p>
+    <div class="actions">
+      <button class="btn dark" id="btn-view">View scorecard</button>
+      <button class="btn dark primary" id="btn-again">Play again</button>
+    </div>
+  </div>
+</div>
+
+<script src="dice.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('../sw.js').catch(function () {});
+}
+</script>
+</body>
+</html>
