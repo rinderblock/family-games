@@ -6,16 +6,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Family Games">
-<meta name="theme-color" content="#1f6f4a">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../common/hairline.css">
 <link rel="stylesheet" href="../common/cards.css">
 <link rel="stylesheet" href="hearts.css">
 </head>
 <body>
-<header id="toolbar">
+<header id="toolbar" class="hl-bar">
   <a class="btn" href="../">Home</a>
   <button class="btn" id="btn-new">New Game</button>
   <button class="btn" id="btn-settings" aria-label="Settings">Settings</button>
@@ -37,7 +39,7 @@
   <div class="seat" id="seat3"><span class="nm"></span><span class="back"><span class="card down"></span><i class="cnt"></i></span><span class="hp"></span></div>
   <div id="bar">
     <div id="msg"></div>
-    <div id="actions" hidden><button class="btn accent" id="btn-pass" disabled>Pass</button></div>
+    <div id="actions" hidden><button class="btn primary" id="btn-pass" disabled>Pass</button></div>
   </div>
   <div id="hand"></div>
 </main>
@@ -55,8 +57,8 @@
     <div class="seg" id="seg-end"><button data-v="50">50</button><button data-v="100">100</button></div>
     <p class="stats">Games played: <b id="st-played">0</b><br>Games won: <b id="st-won">0</b></p>
     <div class="actions">
-      <button class="btn dark" id="btn-reset-stats">Reset stats</button>
-      <button class="btn dark primary" id="btn-close-settings">Close</button>
+      <button class="btn" id="btn-reset-stats">Reset stats</button>
+      <button class="btn primary" id="btn-close-settings">Close</button>
     </div>
   </div>
 </div>
@@ -66,8 +68,8 @@
     <h2>New game?</h2>
     <p>The current game will be lost.</p>
     <div class="actions">
-      <button class="btn dark" id="btn-cancel-new">Cancel</button>
-      <button class="btn dark primary" id="btn-confirm-new">New game</button>
+      <button class="btn" id="btn-cancel-new">Cancel</button>
+      <button class="btn primary" id="btn-confirm-new">New game</button>
     </div>
   </div>
 </div>
@@ -77,7 +79,7 @@
     <h2 id="ho-title">Hand complete</h2>
     <p id="ho-note" class="note"></p>
     <div id="ho-table"></div>
-    <div class="actions"><button class="btn dark primary" id="btn-next">Next hand</button></div>
+    <div class="actions"><button class="btn primary" id="btn-next">Next hand</button></div>
   </div>
 </div>
 
@@ -86,7 +88,7 @@
     <h2 id="go-title">Game over</h2>
     <p id="go-note" class="note"></p>
     <div id="go-table"></div>
-    <div class="actions"><button class="btn dark primary" id="btn-again">Play again</button></div>
+    <div class="actions"><button class="btn primary" id="btn-again">Play again</button></div>
   </div>
 </div>
 

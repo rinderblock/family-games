@@ -405,7 +405,7 @@ var CribCore = (function () {
 
   // ---------- board ----------
   var NS = 'http://www.w3.org/2000/svg', BX = 22, HS = 10, GG = 3, ROWH = 32, TOP = 10, LANE = 11;
-  var LANE_COL = ['#4aa3ff', '#ff5d5d'];
+  var LANE_STYLE = ['fill:var(--ink);stroke:var(--ground);stroke-width:1.5', 'fill:var(--ground);stroke:var(--ink);stroke-width:2'];
   var pegEls = [null, null], pegPos = [[-1, -1], [-1, -1]], boardInit = false;
   function holeXY(lane, n) {
     var row, col;
@@ -424,20 +424,17 @@ var CribCore = (function () {
   function buildBoard() {
     var b = $('board'), lane, n;
     b.textContent = '';
-    var defs = svg('defs', {}, b), g = svg('linearGradient', { id: 'wood', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-    svg('stop', { offset: 0, 'stop-color': '#b27a3c' }, g); svg('stop', { offset: 1, 'stop-color': '#8a5a2b' }, g);
-    svg('rect', { x: 1, y: 1, width: 338, height: 128, rx: 11, fill: 'url(#wood)', stroke: '#5a3716', 'stroke-width': 1.5 }, b);
+    svg('rect', { x: 1, y: 1, width: 338, height: 128, rx: 11, style: 'fill:var(--sunk);stroke:var(--edge);stroke-width:1' }, b);
     for (lane = 0; lane < 2; lane++) {
       for (n = 0; n <= 121; n++) {
         var p = holeXY(lane, n), big = n === 0 || n === 121;
-        svg('circle', { cx: p.x, cy: p.y, r: big ? 3.2 : 2.1, fill: n === 121 ? '#f0b429' : '#3b2410', stroke: big ? '#3b2410' : 'none', 'stroke-width': 1 }, b);
+        svg('circle', { cx: p.x, cy: p.y, r: big ? 3.2 : 2.1, style: big ? 'fill:none;stroke:' + (n === 121 ? 'var(--ink)' : 'var(--edge)') + ';stroke-width:1' : 'fill:var(--mid);stroke:none' }, b);
       }
     }
     for (lane = 0; lane < 2; lane++) {
       pegEls[lane] = [0, 1].map(function () {
         var gg = svg('g', { 'class': 'peg' }, b);
-        svg('circle', { cx: 0, cy: 0, r: 4.3, fill: LANE_COL[lane], stroke: '#fff', 'stroke-width': 1 }, gg);
-        svg('circle', { cx: -1.2, cy: -1.4, r: 1.3, fill: '#fff', opacity: .55 }, gg);
+        svg('circle', { cx: 0, cy: 0, r: 4.3, style: LANE_STYLE[lane] }, gg);
         return gg;
       });
       pegPos[lane] = [-1, -1];

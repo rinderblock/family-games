@@ -6,16 +6,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Family Games">
-<meta name="theme-color" content="#1f6f4a">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../common/hairline.css">
 <link rel="stylesheet" href="../common/cards.css">
 <link rel="stylesheet" href="cribbage.css">
 </head>
 <body>
-<header id="toolbar">
+<header id="toolbar" class="hl-bar">
   <a class="btn" href="../">Home</a>
   <button class="btn" id="btn-new">New Game</button>
   <button class="btn" id="btn-settings" aria-label="Settings">Settings</button>

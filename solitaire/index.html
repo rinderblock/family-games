@@ -6,19 +6,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Family Games">
-<meta name="theme-color" content="#1f6f4a">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../common/hairline.css">
+<link rel="stylesheet" href="../common/cards.css">
 <link rel="stylesheet" href="solitaire.css">
 </head>
 <body>
-<header id="toolbar">
+<header id="toolbar" class="hl-bar">
   <a class="btn" href="../">Home</a>
   <button class="btn" id="btn-new">New Game</button>
   <button class="btn" id="btn-undo">Undo</button>
-  <button class="btn accent" id="btn-auto" hidden>Auto-finish</button>
+  <button class="btn primary" id="btn-auto" hidden>Auto-finish</button>
   <button class="btn" id="btn-settings" aria-label="Settings">Settings</button>
   <span class="spacer"></span>
   <span class="info">Moves <b id="moves">0</b></span>
@@ -32,8 +35,8 @@
     <label class="row"><input type="checkbox" id="opt-draw3"> Draw 3 cards (instead of 1)</label>
     <p class="stats">Games played: <b id="st-played">0</b><br>Games won: <b id="st-won">0</b></p>
     <div class="actions">
-      <button class="btn dark" id="btn-reset-stats">Reset stats</button>
-      <button class="btn dark primary" id="btn-close-settings">Close</button>
+      <button class="btn" id="btn-reset-stats">Reset stats</button>
+      <button class="btn primary" id="btn-close-settings">Close</button>
     </div>
   </div>
 </div>
@@ -43,7 +46,7 @@
   <div class="panel">
     <h2>You won!</h2>
     <p id="win-text"></p>
-    <div class="actions"><button class="btn dark primary" id="btn-again">Play again</button></div>
+    <div class="actions"><button class="btn primary" id="btn-again">Play again</button></div>
   </div>
 </div>
 

@@ -398,7 +398,7 @@
   }
   function showWin() {
     $('win-text').textContent = 'Solved in ' + S.moves + ' moves, ' + fmtTime(S.secs) + '.';
-    var box = $('confetti'), colors = ['#e63946', '#f0b429', '#2a9d8f', '#4361ee', '#fff'];
+    var box = $('confetti'), colors = ['var(--red)', 'var(--ink)', 'var(--edge)', 'var(--mid)', 'var(--muted)'];
     box.innerHTML = '';
     for (var i = 0; i < 50; i++) {
       var s = document.createElement('span');
