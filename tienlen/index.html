@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tiến Lên - Family Games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Family Games">
+<meta name="theme-color" content="#1f6f4a">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../common/cards.css">
+<link rel="stylesheet" href="tienlen.css">
+</head>
+<body>
+<header id="toolbar">
+  <a class="btn" href="../">Home</a>
+  <button class="btn" id="btn-new">New Game</button>
+  <button class="btn" id="btn-settings" aria-label="Settings">Settings</button>
+  <span class="spacer"></span>
+  <span class="info" id="gameinfo"></span>
+</header>
+<div id="scorebar" aria-label="Standings">
+  <span class="chip"><b></b><span class="tot">0</span><small></small></span>
+  <span class="chip"><b></b><span class="tot">0</span><small></small></span>
+  <span class="chip"><b></b><span class="tot">0</span><small></small></span>
+  <span class="chip"><b></b><span class="tot">0</span><small></small></span>
+</div>
+
+<main id="table">
+  <div class="seat" id="seat2"><span class="nm"></span><span class="back"><span class="card down"></span><i class="cnt"></i></span><span class="hp"></span></div>
+  <div class="seat" id="seat1"><span class="nm"></span><span class="back"><span class="card down"></span><i class="cnt"></i></span><span class="hp"></span></div>
+  <div id="trick" aria-label="Current combination">
+    <div id="combo-label"></div>
+    <div id="cards"></div>
+  </div>
+  <div class="seat" id="seat3"><span class="nm"></span><span class="back"><span class="card down"></span><i class="cnt"></i></span><span class="hp"></span></div>
+  <div id="bar">
+    <div id="msg"></div>
+    <div id="actions">
+      <button class="btn accent" id="btn-play" disabled>Play</button>
+      <button class="btn accent" id="btn-pass" disabled>Pass</button>
+      <button class="btn small" id="btn-clear" disabled>Clear</button>
+      <button class="btn small" id="btn-sort">Sort: Rank</button>
+    </div>
+  </div>
+  <div id="hand"></div>
+</main>
+
+<div class="overlay" id="settings" hidden>
+  <div class="panel">
+    <h2>Settings</h2>
+    <div class="seg-label">Computer player names</div>
+    <div class="names">
+      <input id="nm0" maxlength="12" placeholder="West" autocomplete="off">
+      <input id="nm1" maxlength="12" placeholder="North" autocomplete="off">
+      <input id="nm2" maxlength="12" placeholder="East" autocomplete="off">
+    </div>
+    <div class="seg-label">Instant wins (four 2s, dragon 3-A, six pairs)</div>
+    <div class="seg" id="seg-instant"><button data-v="0">Off</button><button data-v="1">On</button></div>
+    <div class="seg-label">Play to last place</div>
+    <div class="seg" id="seg-last"><button data-v="0">Off</button><button data-v="1">On</button></div>
+    <p class="hint">Rule changes apply from the next game. With "Play to last place" off, the game ends when the first player goes out and the others are ranked by cards left.</p>
+    <details>
+      <summary>How to play</summary>
+      <div class="howto">
+        <p><b>Goal:</b> be the first to play all 13 of your cards.</p>
+        <p><b>Order:</b> cards rank 3 4 5 6 7 8 9 10 J Q K A 2 (low to high). Equal ranks are split by suit: ♠ &lt; ♣ &lt; ♦ &lt; ♥.</p>
+        <p><b>Plays:</b> single, pair, triple, four of a kind, sequence (3+ in a row, any suits, no 2s), double sequence (3+ pairs in a row, no 2s).</p>
+        <p><b>Turns:</b> whoever holds the 3♠ starts the first game and must include it; after that the previous winner leads. Beat the cards on the table with the same type and length, and a higher top card (rank, then suit), or pass. Once you pass you are out of that round. When everyone else has passed, the last player to play leads anything.</p>
+        <p><b>Chops:</b> a single 2 can be chopped by four of a kind or 3 pairs in a row; a pair of 2s by four of a kind or 4 pairs in a row; three 2s by 5 pairs in a row; four of a kind by 4+ pairs in a row; 3 pairs in a row by a higher one, four of a kind or 4 pairs in a row.</p>
+        <p><b>Simplification:</b> chops follow the normal turn order. A player who has passed is locked out of the round and cannot chop.</p>
+        <p><b>Score:</b> Wins counts games won. Pts is the total of cards left in your hand at the end of each game (lower is better).</p>
+        <p><b>Controls:</b> tap cards to select them, then Play. Pass skips; Clear deselects.</p>
+      </div>
+    </details>
+    <p class="stats">Games played: <b id="st-played">0</b><br>Games won: <b id="st-won">0</b></p>
+    <div class="actions">
+      <button class="btn dark" id="btn-reset-stats">Reset stats</button>
+      <button class="btn dark primary" id="btn-close-settings">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="confirm" hidden>
+  <div class="panel">
+    <h2>New game?</h2>
+    <p>The current game will be lost and the standings reset.</p>
+    <div class="actions">
+      <button class="btn dark" id="btn-cancel-new">Cancel</button>
+      <button class="btn dark primary" id="btn-confirm-new">New game</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="gameover" hidden>
+  <div class="panel">
+    <h2 id="go-title">Game over</h2>
+    <p id="go-note" class="note"></p>
+    <div id="go-table"></div>
+    <div class="actions"><button class="btn dark primary" id="btn-again">Play again</button></div>
+  </div>
+</div>
+
+<script src="../common/cards.js"></script>
+<script src="tienlen.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('../sw.js').catch(function () {});
+}
+</script>
+</body>
+</html>

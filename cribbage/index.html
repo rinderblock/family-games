@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cribbage - Family Games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Family Games">
+<meta name="theme-color" content="#1f6f4a">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../common/cards.css">
+<link rel="stylesheet" href="cribbage.css">
+</head>
+<body>
+<header id="toolbar">
+  <a class="btn" href="../">Home</a>
+  <button class="btn" id="btn-new">New Game</button>
+  <button class="btn" id="btn-settings" aria-label="Settings">Settings</button>
+  <span class="spacer"></span>
+  <span class="info" id="dealinfo"></span>
+</header>
+<div id="scorebar" aria-label="Scores">
+  <span class="chip" id="chip0"><b>You</b><span class="tot">0</span><small></small></span>
+  <span class="chip" id="chip1"><b>Computer</b><span class="tot">0</span><small></small></span>
+  <span class="chip to"><b>Game to</b><span class="tot">121</span></span>
+</div>
+
+<main id="table">
+  <section id="boardwrap"><svg id="board" viewBox="0 0 340 130" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cribbage board"></svg></section>
+  <section id="felt">
+    <div id="opp"><span class="nm">Computer</span><div id="oppcards"></div></div>
+    <div id="mid">
+      <div class="stack" id="cribbox"><div class="lbl" id="cribname">Crib</div><div class="stk" id="crib"></div></div>
+      <div id="pilebox"><div id="count"></div><div id="pile" aria-label="Pegging pile"></div></div>
+      <div class="stack" id="starterbox"><div class="lbl">Starter</div><div class="stk" id="starter"></div></div>
+    </div>
+    <div id="bar">
+      <div id="msg"></div>
+      <div id="msg2"></div>
+      <div id="actions" hidden><button class="btn accent" id="btn-act"></button></div>
+    </div>
+    <div id="hand"></div>
+  </section>
+</main>
+
+<div class="overlay" id="show" hidden>
+  <div class="panel wide">
+    <h2 id="sh-title"></h2>
+    <div id="sh-cards"></div>
+    <div id="sh-picker" hidden>
+      <p class="note">How many points is it worth?</p>
+      <div id="sh-grid"></div>
+    </div>
+    <div id="sh-result" hidden>
+      <ul id="sh-list"></ul>
+      <div id="sh-total"></div>
+      <p id="sh-say" class="note"></p>
+      <p id="sh-note" class="note"></p>
+    </div>
+    <div class="actions"><button class="btn dark primary" id="btn-showok" hidden>Continue</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="settings" hidden>
+  <div class="panel">
+    <h2>Settings</h2>
+    <div class="seg-label">Count my own hand (you enter your score first)</div>
+    <div class="seg" id="seg-count"><button data-v="0">Off</button><button data-v="1">On</button></div>
+    <p class="stats">Games played: <b id="st-played">0</b><br>Games won: <b id="st-won">0</b><br>Skunks given: <b id="st-skunk">0</b> &middot; Skunks taken: <b id="st-skunked">0</b></p>
+    <div class="actions">
+      <button class="btn dark" id="btn-reset-stats">Reset stats</button>
+      <button class="btn dark primary" id="btn-close-settings">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="confirm" hidden>
+  <div class="panel">
+    <h2>New game?</h2>
+    <p>The current game will be lost.</p>
+    <div class="actions">
+      <button class="btn dark" id="btn-cancel-new">Cancel</button>
+      <button class="btn dark primary" id="btn-confirm-new">New game</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="gameover" hidden>
+  <div class="panel">
+    <h2 id="go-title">Game over</h2>
+    <p id="go-note" class="note"></p>
+    <div id="go-table"></div>
+    <div class="actions"><button class="btn dark primary" id="btn-again">Play again</button></div>
+  </div>
+</div>
+
+<script src="../common/cards.js"></script>
+<script src="cribbage.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('../sw.js').catch(function () {});
+}
+</script>
+</body>
+</html>

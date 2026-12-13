@@ -1,0 +1,16 @@
+/* Shared playing-card look (same as Solitaire). Size with --cw (card width). Position the card yourself. */
+.card {
+  position: relative; display: block; width: var(--cw, 100px); height: calc(var(--cw, 100px) * 1.4);
+  border-radius: calc(var(--cw, 100px) * .08); background: #fff; border: 1px solid #b8b8b8;
+  box-shadow: 0 1px 3px rgba(0,0,0,.45); font-size: calc(var(--cw, 100px) * .27); font-weight: 600;
+  overflow: hidden; flex: none;
+}
+.card.red { color: #c8102e; }
+.card.black { color: #15151a; }
+.card .idx { position: absolute; left: .22em; top: .1em; line-height: 1.1; white-space: nowrap; }
+.card .pip { position: absolute; left: 0; right: 0; top: 38%; text-align: center; font-size: 2em; line-height: 1.2; }
+.card.down {
+  color: transparent; border: calc(var(--cw, 100px) * .04) solid #fff;
+  background: repeating-linear-gradient(45deg, #2a5db0 0 6px, #234e96 6px 12px);
+}
+.card.down > * { display: none; }

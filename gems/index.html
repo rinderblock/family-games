@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gem Swap - Family Games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Family Games">
+<meta name="theme-color" content="#0b3f4a">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="gems.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="gr0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a93"/><stop offset=".55" stop-color="#e0283c"/><stop offset="1" stop-color="#8f1022"/></linearGradient>
+    <linearGradient id="gr1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fc2ff"/><stop offset=".55" stop-color="#2f78ee"/><stop offset="1" stop-color="#14397f"/></linearGradient>
+    <linearGradient id="gr2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ff0b4"/><stop offset=".55" stop-color="#1fb760"/><stop offset="1" stop-color="#0b6130"/></linearGradient>
+    <linearGradient id="gr3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff29a"/><stop offset=".55" stop-color="#f6c20a"/><stop offset="1" stop-color="#a87a00"/></linearGradient>
+    <linearGradient id="gr4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8a8ff"/><stop offset=".55" stop-color="#8e3fd8"/><stop offset="1" stop-color="#4b1888"/></linearGradient>
+    <linearGradient id="gr5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc58a"/><stop offset=".55" stop-color="#f77f1a"/><stop offset="1" stop-color="#a24300"/></linearGradient>
+    <linearGradient id="grP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a7a"/><stop offset=".2" stop-color="#ffd24d"/><stop offset=".4" stop-color="#6df29b"/><stop offset=".6" stop-color="#5cc8ff"/><stop offset=".8" stop-color="#b080ff"/><stop offset="1" stop-color="#ff7ad0"/></linearGradient>
+    <radialGradient id="shine" cx=".3" cy=".25" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <symbol id="gem0" viewBox="0 0 100 100">
+    <polygon points="50,4 94,50 50,96 6,50" fill="url(#gr0)" stroke="#6b0a19" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="50,4 94,50 50,50" fill="#fff" opacity=".28"/>
+    <polygon points="6,50 50,96 50,50" fill="#000" opacity=".2"/>
+    <polygon points="50,22 76,50 50,78 24,50" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.5"/>
+    <ellipse cx="38" cy="30" rx="12" ry="7" fill="url(#shine)" transform="rotate(-35 38 30)"/>
+  </symbol>
+  <symbol id="gem1" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="44" fill="url(#gr1)" stroke="#0e2a63" stroke-width="3"/>
+    <circle cx="50" cy="50" r="27" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2.5"/>
+    <path d="M50 6 A44 44 0 0 1 94 50 L50 50 Z" fill="#fff" opacity=".2"/>
+    <path d="M6 50 A44 44 0 0 0 50 94 L50 50 Z" fill="#000" opacity=".18"/>
+    <ellipse cx="36" cy="30" rx="13" ry="8" fill="url(#shine)" transform="rotate(-35 36 30)"/>
+  </symbol>
+  <symbol id="gem2" viewBox="0 0 100 100">
+    <polygon points="50,8 94,86 6,86" fill="url(#gr2)" stroke="#0a4c27" stroke-width="9" stroke-linejoin="round"/>
+    <polygon points="50,8 94,86 6,86" fill="url(#gr2)"/>
+    <polygon points="50,8 50,58 6,86" fill="#fff" opacity=".25"/>
+    <polygon points="50,58 94,86 6,86" fill="#000" opacity=".16"/>
+    <polygon points="50,30 70,70 30,70" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.5"/>
+    <ellipse cx="42" cy="42" rx="7" ry="11" fill="url(#shine)" transform="rotate(20 42 42)"/>
+  </symbol>
+  <symbol id="gem3" viewBox="0 0 100 100">
+    <rect x="9" y="9" width="82" height="82" rx="16" fill="url(#gr3)" stroke="#7a5600" stroke-width="3"/>
+    <rect x="27" y="27" width="46" height="46" rx="6" fill="#fff" opacity=".25" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+    <path d="M9 25 Q9 9 25 9 L91 9 L73 27 L27 27 L27 73 L9 91 Z" fill="#fff" opacity=".22"/>
+    <path d="M91 75 Q91 91 75 91 L9 91 L27 73 L73 73 L73 27 L91 9 Z" fill="#000" opacity=".16"/>
+    <ellipse cx="30" cy="22" rx="14" ry="6" fill="url(#shine)"/>
+  </symbol>
+  <symbol id="gem4" viewBox="0 0 100 100">
+    <polygon points="50,4 91,27 91,73 50,96 9,73 9,27" fill="url(#gr4)" stroke="#3b1170" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="50,4 91,27 50,50 9,27" fill="#fff" opacity=".26"/>
+    <polygon points="50,50 91,73 50,96 9,73" fill="#000" opacity=".2"/>
+    <polygon points="50,24 72,37 72,63 50,76 28,63 28,37" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2.5"/>
+    <ellipse cx="34" cy="26" rx="11" ry="6" fill="url(#shine)" transform="rotate(-30 34 26)"/>
+  </symbol>
+  <symbol id="gem5" viewBox="0 0 100 100">
+    <polygon points="50,4 61.8,33.8 93.8,35.8 69,56.2 77,87.2 50,70 23,87.2 31,56.2 6.2,35.8 38.2,33.8" fill="url(#gr5)" stroke="#7a3300" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="50,4 61.8,33.8 50,52 38.2,33.8" fill="#fff" opacity=".28"/>
+    <polygon points="50,52 69,56.2 77,87.2 50,70" fill="#000" opacity=".16"/>
+    <ellipse cx="42" cy="30" rx="8" ry="5" fill="url(#shine)" transform="rotate(-20 42 30)"/>
+  </symbol>
+  <symbol id="prism" viewBox="0 0 100 100">
+    <polygon points="50,2 82,16 98,50 82,84 50,98 18,84 2,50 18,16" fill="url(#grP)" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+    <polygon points="50,2 82,16 50,50 18,16" fill="#fff" opacity=".4"/>
+    <polygon points="98,50 82,84 50,50" fill="#fff" opacity=".22"/>
+    <polygon points="2,50 18,84 50,50" fill="#000" opacity=".15"/>
+    <polygon points="50,24 72,50 50,76 28,50" fill="#fff" opacity=".55"/>
+  </symbol>
+  <symbol id="spH" viewBox="0 0 100 100">
+    <rect x="4" y="40" width="92" height="20" rx="10" fill="#fff" opacity=".9" stroke="#000" stroke-opacity=".35" stroke-width="2"/>
+    <polygon points="22,34 6,50 22,66" fill="#222" opacity=".75"/><polygon points="78,34 94,50 78,66" fill="#222" opacity=".75"/>
+  </symbol>
+  <symbol id="spV" viewBox="0 0 100 100">
+    <rect x="40" y="4" width="20" height="92" rx="10" fill="#fff" opacity=".9" stroke="#000" stroke-opacity=".35" stroke-width="2"/>
+    <polygon points="34,22 50,6 66,22" fill="#222" opacity=".75"/><polygon points="34,78 50,94 66,78" fill="#222" opacity=".75"/>
+  </symbol>
+  <symbol id="spB" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="44" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 7"/>
+    <circle cx="50" cy="50" r="15" fill="#fff" opacity=".9" stroke="#000" stroke-opacity=".3" stroke-width="2"/>
+  </symbol>
+</svg>
+
+<header id="toolbar">
+  <a class="btn" href="../">Home</a>
+  <button class="btn" id="btn-new">New Game</button>
+  <button class="btn" id="btn-settings" aria-label="Settings">Settings</button>
+  <span class="spacer"></span>
+  <span class="info" id="round-info"></span>
+</header>
+
+<main id="game" class="port">
+  <section id="hud">
+    <div id="lvl-title">Gem Swap</div>
+    <div id="goals"></div>
+    <div id="stats">
+      <div class="stat"><span class="lab">Moves</span><b id="moves">0</b></div>
+      <div class="stat"><span class="lab">Score</span><b id="score">0</b></div>
+    </div>
+    <div id="starbar" hidden><i>&#9733;</i><i>&#9733;</i><i>&#9733;</i></div>
+  </section>
+  <section id="stage">
+    <div id="board">
+      <div id="tiles"></div>
+      <div id="stones"></div>
+      <div id="gems"></div>
+      <div id="fx"></div>
+      <div id="toast"></div>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="menu" hidden>
+  <div class="panel">
+    <h2>Gem Swap</h2>
+    <p class="note">Swap neighbouring gems to line up three or more. Take your time. There are no timers.</p>
+    <div class="stack">
+      <button class="btn dark primary big" id="btn-continue">Continue game</button>
+      <button class="btn dark big" id="btn-play">Levels</button>
+      <button class="btn dark big" id="btn-endless">Endless mode</button>
+      <button class="btn dark big" id="btn-restart">Restart current game</button>
+    </div>
+    <p class="stats" id="menu-best"></p>
+  </div>
+</div>
+
+<div class="overlay" id="levels" hidden>
+  <div class="panel wide">
+    <h2>Choose a level</h2>
+    <p class="stats" id="lvl-total"></p>
+    <div id="level-grid"></div>
+    <div class="actions"><button class="btn dark" id="btn-levels-back">Back</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="settings" hidden>
+  <div class="panel">
+    <h2>Settings</h2>
+    <div class="row"><span>Hints when idle</span><button class="btn dark toggle" id="set-hint">On</button></div>
+    <div class="row"><span>Sound</span><button class="btn dark toggle" id="set-sound">Off</button></div>
+    <div class="row"><span>Saved stars</span><button class="btn dark" id="btn-reset-prog">Reset progress</button></div>
+    <div class="actions"><button class="btn dark primary" id="btn-close-settings">Close</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="over" hidden>
+  <div class="panel">
+    <h2 id="end-title">Level complete!</h2>
+    <div id="end-stars"></div>
+    <p id="end-sub" class="note"></p>
+    <div class="actions">
+      <button class="btn dark" id="btn-over-levels">Levels</button>
+      <button class="btn dark" id="btn-retry">Retry</button>
+      <button class="btn dark primary" id="btn-next">Next level</button>
+    </div>
+  </div>
+</div>
+
+<script src="gems.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('../sw.js').catch(function () {});
+}
+</script>
+</body>
+</html>

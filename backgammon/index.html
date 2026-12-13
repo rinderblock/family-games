@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Backgammon - Family Games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Family Games">
+<meta name="theme-color" content="#1f6f4a">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="backgammon.css">
+</head>
+<body>
+<header id="toolbar">
+  <a class="btn" href="../">Home</a>
+  <button class="btn" id="btn-new">New Game</button>
+  <button class="btn" id="btn-undo">Undo</button>
+  <button class="btn" id="btn-settings" aria-label="Settings">Settings</button>
+  <span class="spacer"></span>
+  <span class="info" id="info"></span>
+</header>
+
+<main id="main">
+  <div id="stage">
+    <div id="board" aria-label="Backgammon board">
+      <div id="stat"></div>
+      <div id="dyn"></div>
+      <div id="fly"></div>
+    </div>
+    <aside id="panel">
+      <div id="pips">
+        <div class="pipbox" id="pipbox0"><span>You (white)</span><b id="pip0">167</b></div>
+        <div class="pipbox" id="pipbox1"><span>Computer</span><b id="pip1">167</b></div>
+      </div>
+      <div id="dice" role="group" aria-label="Dice"></div>
+      <div id="ctl">
+        <p id="msg"></p>
+        <p id="sub"></p>
+        <div id="btns">
+          <button class="big roll" id="btn-roll">Roll</button>
+          <button class="big dbl" id="btn-double" hidden>Double</button>
+          <button class="big done" id="btn-done" hidden>Done</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div class="overlay" id="settings" hidden>
+  <div class="panel">
+    <h2>Settings</h2>
+    <div class="seg-label">Game type</div>
+    <div class="seg" id="seg-match"></div>
+    <p class="note">Single games keep a running tally. A match is played to 3, 5 or 7 points. Changing this starts a new game.</p>
+    <div class="seg-label">Doubling cube</div>
+    <div class="seg" id="seg-cube"></div>
+    <p class="note">Either side may double the stakes before rolling.</p>
+    <p class="stats">Single games &mdash; You <b id="st-w">0</b> : <b id="st-l">0</b> Computer<br>Matches &mdash; You <b id="st-mw">0</b> : <b id="st-ml">0</b> Computer</p>
+    <div class="actions">
+      <button class="btn dark" id="btn-reset-stats">Reset stats</button>
+      <button class="btn dark primary" id="btn-close-settings">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="over" hidden>
+  <div class="panel">
+    <h2 id="over-title">Game over</h2>
+    <p id="over-kind" class="kind"></p>
+    <p id="over-pts"></p>
+    <p id="over-score" class="stats"></p>
+    <div class="actions">
+      <button class="btn dark" id="btn-view">View board</button>
+      <button class="btn dark primary" id="btn-again">Play again</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="offer" hidden>
+  <div class="panel">
+    <h2>Computer doubles!</h2>
+    <p id="offer-text"></p>
+    <div class="actions">
+      <button class="btn dark" id="btn-drop">Drop</button>
+      <button class="btn dark primary" id="btn-take">Take</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="confirm" hidden>
+  <div class="panel">
+    <h2 id="cf-title">Start a new game?</h2>
+    <p id="cf-text"></p>
+    <div class="actions">
+      <button class="btn dark" id="cf-no">Cancel</button>
+      <button class="btn dark primary" id="cf-yes">New game</button>
+    </div>
+  </div>
+</div>
+
+<script src="engine.js"></script>
+<script src="backgammon.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('../sw.js').catch(function () {});
+}
+</script>
+</body>
+</html>

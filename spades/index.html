@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spades - Family Games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Family Games">
+<meta name="theme-color" content="#1f6f4a">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../common/cards.css">
+<link rel="stylesheet" href="spades.css">
+</head>
+<body>
+<header id="toolbar">
+  <a class="btn" href="../">Home</a>
+  <button class="btn" id="btn-new">New Game</button>
+  <button class="btn" id="btn-settings" aria-label="Settings">Settings</button>
+  <span class="spacer"></span>
+  <span class="info" id="handinfo"></span>
+  <span class="info" id="broken"></span>
+</header>
+<div id="scorebar" aria-label="Scores">
+  <span class="chip"><span class="l1"><b></b><span class="tot">0</span></span><small></small></span>
+  <span class="chip"><span class="l1"><b></b><span class="tot">0</span></span><small></small></span>
+</div>
+
+<main id="table">
+  <div class="seat" id="seat2"><span class="nm"></span><span class="back"><span class="card down"></span><i class="cnt"></i></span><span class="hp"></span></div>
+  <div class="seat" id="seat1"><span class="nm"></span><span class="back"><span class="card down"></span><i class="cnt"></i></span><span class="hp"></span></div>
+  <div id="trick" aria-label="Current trick"></div>
+  <div class="seat" id="seat3"><span class="nm"></span><span class="back"><span class="card down"></span><i class="cnt"></i></span><span class="hp"></span></div>
+  <div id="bidpad" hidden>
+    <div class="bp-title" id="bp-title">Your bid</div>
+    <div class="bp-sum" id="bp-sum"></div>
+    <div id="bp-blind" hidden>
+      <p>Your team is behind by 100 or more. Bid Blind Nil (+200 / -200) before looking at your cards?</p>
+      <div class="bp-row"><button class="btn dark" id="btn-look">Look at cards</button><button class="btn accent" id="btn-blind">Blind Nil</button></div>
+    </div>
+    <div id="bp-main">
+      <div class="bp-nums" id="bp-nums"></div>
+      <div class="bp-row"><button class="btn accent" id="btn-bid" disabled>Choose a bid</button></div>
+    </div>
+  </div>
+  <div id="bar">
+    <div id="msg"></div>
+    <div id="mystat"></div>
+  </div>
+  <div id="hand"></div>
+</main>
+
+<div class="overlay" id="settings" hidden>
+  <div class="panel">
+    <h2>Settings</h2>
+    <div class="seg-label">Computer player names</div>
+    <div class="names">
+      <input id="nm0" maxlength="12" placeholder="West" autocomplete="off">
+      <input id="nm1" maxlength="12" placeholder="North (partner)" autocomplete="off">
+      <input id="nm2" maxlength="12" placeholder="East" autocomplete="off">
+    </div>
+    <div class="seg-label">Game ends at</div>
+    <div class="seg" id="seg-end"><button data-v="300">300</button><button data-v="500">500</button></div>
+    <div class="seg-label">Blind Nil (when your team is behind by 100+)</div>
+    <div class="seg" id="seg-blind"><button data-v="0">Off</button><button data-v="1">On</button></div>
+    <p class="stats">Games played: <b id="st-played">0</b><br>Games won: <b id="st-won">0</b></p>
+    <div class="actions">
+      <button class="btn dark" id="btn-reset-stats">Reset stats</button>
+      <button class="btn dark primary" id="btn-close-settings">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="confirm" hidden>
+  <div class="panel">
+    <h2>New game?</h2>
+    <p>The current game will be lost.</p>
+    <div class="actions">
+      <button class="btn dark" id="btn-cancel-new">Cancel</button>
+      <button class="btn dark primary" id="btn-confirm-new">New game</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="handover" hidden>
+  <div class="panel wide">
+    <h2 id="ho-title">Hand complete</h2>
+    <p id="ho-note" class="note"></p>
+    <div id="ho-table"></div>
+    <div class="actions"><button class="btn dark primary" id="btn-next">Next hand</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="gameover" hidden>
+  <div class="panel wide">
+    <h2 id="go-title">Game over</h2>
+    <p id="go-note" class="note"></p>
+    <div id="go-table"></div>
+    <div class="actions"><button class="btn dark primary" id="btn-again">Play again</button></div>
+  </div>
+</div>
+
+<script src="../common/cards.js"></script>
+<script src="spades.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('../sw.js').catch(function () {});
+}
+</script>
+</body>
+</html>

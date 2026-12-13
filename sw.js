@@ -1,11 +1,53 @@
 // Service worker: precache everything, serve cache-first. Bump VERSION on any change.
-const VERSION = 'v2';
+const VERSION = 'v4';
 const CACHE = 'family-games-' + VERSION;
 const FILES = [
-  './', 'index.html', 'manifest.webmanifest',
-  'solitaire/', 'solitaire/index.html', 'solitaire/solitaire.css', 'solitaire/solitaire.js',
-  'dice/', 'dice/index.html', 'dice/dice.css', 'dice/dice.js',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
+  './',
+  'index.html',
+  'manifest.webmanifest',
+  'backgammon/backgammon.css',
+  'backgammon/backgammon.js',
+  'backgammon/engine.js',
+  'backgammon/',
+  'backgammon/index.html',
+  'common/cards.css',
+  'common/cards.js',
+  'cribbage/cribbage.css',
+  'cribbage/cribbage.js',
+  'cribbage/',
+  'cribbage/index.html',
+  'dice/dice.css',
+  'dice/dice.js',
+  'dice/',
+  'dice/index.html',
+  'gems/gems.css',
+  'gems/gems.js',
+  'gems/',
+  'gems/index.html',
+  'hearts/hearts.css',
+  'hearts/hearts.js',
+  'hearts/',
+  'hearts/index.html',
+  'icons/apple-touch-icon.png',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'solitaire/',
+  'solitaire/index.html',
+  'solitaire/solitaire.css',
+  'solitaire/solitaire.js',
+  'spades/',
+  'spades/index.html',
+  'spades/spades.css',
+  'spades/spades.js',
+  'sudoku/engine.js',
+  'sudoku/',
+  'sudoku/index.html',
+  'sudoku/sudoku.css',
+  'sudoku/sudoku.js',
+  'tienlen/',
+  'tienlen/index.html',
+  'tienlen/tienlen.css',
+  'tienlen/tienlen.js'
 ];
 
 self.addEventListener('install', e => {

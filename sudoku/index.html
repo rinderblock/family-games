@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sudoku - Family Games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Family Games">
+<meta name="theme-color" content="#1f6f4a">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="sudoku.css">
+</head>
+<body>
+<header id="toolbar">
+  <a class="btn" href="../">Home</a>
+  <button class="btn" id="btn-new">New Game</button>
+  <button class="btn" id="btn-undo">Undo</button>
+  <button class="btn" id="btn-settings" aria-label="Settings">Settings</button>
+</header>
+
+<main id="game">
+  <div id="boardwrap"><div id="board" role="grid" aria-label="Sudoku grid"></div></div>
+  <div id="side">
+    <div id="status"><span id="st-level"></span><span id="st-time">0:00</span><span id="st-mist"></span></div>
+    <div id="tools">
+      <button class="tool" id="btn-notes">Notes: Off</button>
+      <button class="tool" id="btn-erase">Erase</button>
+      <button class="tool" id="btn-hint">Hint</button>
+    </div>
+    <div id="pad"></div>
+  </div>
+</main>
+
+<div class="overlay" id="ov-busy" hidden>
+  <div class="panel"><h2>Creating puzzle&hellip;</h2><p class="note">Just a moment.</p></div>
+</div>
+
+<div class="overlay" id="ov-new" hidden>
+  <div class="panel">
+    <h2>New game</h2>
+    <div id="new-list"></div>
+    <div class="actions"><button class="btn dark" id="btn-new-cancel">Cancel</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-confirm" hidden>
+  <div class="panel">
+    <h2 id="cf-title">Are you sure?</h2>
+    <p id="cf-text"></p>
+    <div class="actions">
+      <button class="btn dark" id="cf-no">Cancel</button>
+      <button class="btn dark primary" id="cf-yes">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="settings" hidden>
+  <div class="panel">
+    <h2>Settings</h2>
+    <div class="toggles">
+      <button class="toggle" data-key="mist"><span>Show mistakes</span><i></i></button>
+      <button class="toggle" data-key="auto"><span>Auto-remove notes</span><i></i></button>
+      <button class="toggle" data-key="same"><span>Highlight same numbers</span><i></i></button>
+    </div>
+    <table id="stats-table"></table>
+    <p class="stats" id="stats-extra"></p>
+    <div class="actions">
+      <button class="btn dark" id="btn-restart">Restart puzzle</button>
+      <button class="btn dark" id="btn-reset-stats">Reset stats</button>
+      <button class="btn dark primary" id="btn-close-settings">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="over" hidden>
+  <div class="panel">
+    <h2>Puzzle solved!</h2>
+    <p id="over-info" class="big"></p>
+    <p id="over-best" class="newbest" hidden>New best time!</p>
+    <p id="over-stats" class="stats"></p>
+    <div class="actions">
+      <button class="btn dark" id="btn-view">View board</button>
+      <button class="btn dark primary" id="btn-again">New puzzle</button>
+    </div>
+  </div>
+</div>
+
+<script src="engine.js"></script>
+<script src="sudoku.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('../sw.js').catch(function () {});
+}
+</script>
+</body>
+</html>

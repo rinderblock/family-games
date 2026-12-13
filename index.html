@@ -34,10 +34,15 @@
   }
   a.tile:active { transform: scale(.97); }
   .tile .glyph { font-size: 4.5rem; line-height: 1; }
-  .tile .name { font-size: 1.5rem; font-weight: 700; }
+  .tile .name { font-size: 1.5rem; font-weight: 700; text-align: center; padding: 0 8px; }
   .tile.red .glyph { color: #c8102e; }
   .tile.off { background: rgba(255,255,255,.18); color: rgba(255,255,255,.75); box-shadow: none; cursor: default; }
   .badge { font-size: .8rem; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: rgba(0,0,0,.25); }
+  @media (max-width: 520px) {
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .tile .glyph { font-size: 3.4rem; }
+    .tile .name { font-size: 1.2rem; }
+  }
   .tile:not(.off) .badge { background: #1f6f4a; color: #fff; }
 </style>
 </head>
@@ -46,9 +51,15 @@
   <h1>Family Games</h1>
   <p class="sub">No ads. Just play.</p>
   <div class="grid">
-    <a class="tile" href="solitaire/"><span class="glyph">&#9824;</span><span class="name">Solitaire</span><span class="badge">Play</span></a>
-    <div class="tile off red" aria-disabled="true"><span class="glyph">&#9829;</span><span class="name">Hearts</span><span class="badge">Coming soon</span></div>
+    <a class="tile red" href="solitaire/"><span class="glyph">&#9830;</span><span class="name">Solitaire</span><span class="badge">Play</span></a>
+    <a class="tile red" href="hearts/"><span class="glyph">&#9829;</span><span class="name">Hearts</span><span class="badge">Play</span></a>
+    <a class="tile" href="spades/"><span class="glyph">&#9824;</span><span class="name">Spades</span><span class="badge">Play</span></a>
+    <a class="tile" href="tienlen/"><span class="glyph">&#9812;</span><span class="name">Ti&#7871;n L&ecirc;n</span><span class="badge">Play</span></a>
+    <a class="tile" href="cribbage/"><span class="glyph">&#9827;</span><span class="name">Cribbage</span><span class="badge">Play</span></a>
+    <a class="tile" href="backgammon/"><span class="glyph">&#9673;</span><span class="name">Backgammon</span><span class="badge">Play</span></a>
     <a class="tile" href="dice/"><span class="glyph">&#9856;</span><span class="name">Five Dice</span><span class="badge">Play</span></a>
+    <a class="tile" href="sudoku/"><span class="glyph">&#9638;</span><span class="name">Sudoku</span><span class="badge">Play</span></a>
+    <a class="tile red" href="gems/"><span class="glyph">&#9670;</span><span class="name">Gem Swap</span><span class="badge">Play</span></a>
   </div>
 </main>
 <script>
