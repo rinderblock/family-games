@@ -36,7 +36,7 @@ body {
 .half, .barcol, .tray { position: absolute; }
 .half { background: var(--sunk); outline: 1px solid var(--line); outline-offset: -1px; border-radius: calc(var(--u) * .08); }
 .barcol { background: var(--ground); border-left: 1px solid var(--edge); border-right: 1px solid var(--edge); }
-.tray { background: var(--sunk); outline: 1px solid var(--mid); outline-offset: -1px; border-radius: calc(var(--u) * .1); transition: outline-color 260ms var(--ease); }
+.tray { background: var(--sunk); outline: 1px solid var(--mid); outline-offset: -1px; border-radius: calc(var(--u) * .1); transition: outline-color var(--fast) var(--ease); }
 .tray.dest { outline: 3px solid var(--ink); outline-offset: -3px; }
 
 /* Points: outlined (b) vs lightly tinted (a). The outline is an inset copy drawn in ::after. */
@@ -61,8 +61,7 @@ body {
 .ck.w { background: var(--ground); border: 1.5px solid var(--ink); color: var(--ink); }
 .ck.d { background: var(--ink); border: 1.5px solid var(--ink); color: var(--ground); }
 .ck.can { outline: 2px solid var(--ink); outline-offset: 2px; }
-.ck.sel { outline: 4px solid var(--ink); outline-offset: 2px; }
-.ck.fly { z-index: 5; transition: left .34s var(--ease), top .34s var(--ease); }
+.ck.sel { outline: 4px solid var(--ink); outline-offset: 2px; translate: 0 -4px; } /* lifts; app JS animates the rise */
 .ck.ghost { z-index: 6; pointer-events: none; transform: scale(1.1); }
 .off { position: absolute; width: calc(var(--u) * .95); height: calc(var(--u) * .24); border-radius: calc(var(--u) * .05); }
 .off.w { background: var(--ground); border: 1px solid var(--ink); }
@@ -85,7 +84,7 @@ body {
 #stage:not(.land) #panel { width: 100%; flex-direction: row; flex-wrap: wrap; align-content: center; gap: 6px 14px; }
 #pips { display: flex; gap: 8px; justify-content: center; width: 100%; flex: none; }
 #stage:not(.land) #pips { width: 100%; }
-.pipbox { flex: 1; max-width: 170px; background: var(--ground); border-radius: 12px; padding: 5px 8px; text-align: center; font-size: 13px; line-height: 1.25; border: 2px solid var(--line); transition: border-color 260ms var(--ease); }
+.pipbox { flex: 1; max-width: 170px; background: var(--ground); border-radius: 12px; padding: 5px 8px; text-align: center; font-size: 13px; line-height: 1.25; border: 2px solid var(--line); transition: border-color var(--fast) var(--ease); }
 .pipbox b { display: block; font-size: 22px; font-family: var(--mono); font-weight: 500; }
 .pipbox.turn { border-color: var(--ink); }
 #dice { display: flex; justify-content: center; flex-wrap: wrap; gap: calc(var(--die) * .16); min-height: var(--die); flex: none; max-width: 100%; }
@@ -99,7 +98,7 @@ body {
   font: inherit; font-size: clamp(18px, 2.8vmin, 26px); font-weight: 600; cursor: pointer;
   min-width: min(60vw, 220px); min-height: 56px; border-radius: 10px;
   color: var(--ink); background: transparent; border: 1px solid var(--edge);
-  transition: border-color 260ms var(--ease), background 260ms var(--ease), color 260ms var(--ease);
+  transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease), color var(--fast) var(--ease);
 }
 .big:active { border-color: var(--ink); }
 .big.roll, .big.done { background: var(--ink); color: var(--ground); border-color: var(--ink); }
@@ -117,13 +116,8 @@ body {
 .die i.on { background: var(--ink); }
 .die.dk { background: var(--ink); }
 .die.dk i.on { background: var(--ground); }
+.die { transition: opacity var(--fast) var(--ease); }
 .die.used { opacity: .38; }
-.die.rolling { animation: tumble .2s linear infinite; }
-@keyframes tumble {
-  0% { transform: translate(0,0) rotate(0); } 25% { transform: translate(-5px,-6px) rotate(-14deg); }
-  50% { transform: translate(5px,3px) rotate(12deg); } 75% { transform: translate(-3px,5px) rotate(-8deg); }
-  100% { transform: translate(0,0) rotate(0); }
-}
 
 /* Overlays (look comes from the shared .overlay / .panel) */
 .overlay {

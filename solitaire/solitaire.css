@@ -36,12 +36,10 @@ body {
 /* Cards (look comes from common/cards.css; here only position/motion) */
 .card {
   position: absolute; left: 0; top: 0;
-  transition: transform .16s var(--ease); will-change: transform;
+  transition: transform var(--move) var(--ease); will-change: transform;
 }
 .card.dragging { transition: none; border-color: var(--ink); outline: 1px solid var(--ink); }
 #board.notrans .card { transition: none; }
-.card.nope { animation: nope .3s; }
-@keyframes nope { 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
 
 /* Overlays (look comes from common/hairline.css) */
 .overlay {
@@ -56,8 +54,4 @@ body {
 .actions { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
 
 .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.confetti span {
-  position: absolute; top: -30px; width: 10px; height: 14px; border-radius: 2px;
-  animation: fall linear infinite;
-}
-@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+.confetti span { position: absolute; top: 0; width: 1px; will-change: transform; }

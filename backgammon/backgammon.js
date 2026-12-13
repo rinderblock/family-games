@@ -22,6 +22,9 @@
   var rolling = false, note = '', passing = false;
   var sel = null, dests = null, drag = null, hide = null, froms = {}, legal = [];
   var U = 50, ghostEl = null;
+  var pending = [];        // checker moves waiting to glide after the next board render
+  var shownSel = null, rollShown = false, doneShown = false, lastCube = null;
+  var M = typeof Motion !== 'undefined' ? Motion : null;
 
   function later(fn, ms) { var g = gen; return setTimeout(function () { if (g === gen) fn(); }, ms); }
   function randDie() {
@@ -88,6 +91,7 @@
 
   /* ---------- game flow ---------- */
   function applyMove(m) {
+    noteMove(m);
     S.snaps.push({ bd: clone(S.bd), rem: S.rem.slice(), moves: S.moves.slice() });
     S.bd = BG.apply(S.bd, S.cur, m);
     var i = S.rem.indexOf(m.d); if (i >= 0) S.rem.splice(i, 1);
@@ -114,17 +118,8 @@
   }
 
   function rollAnim(cb) {
-    busy = true; rolling = true; renderAll();
-    var ticks = 0, g = gen;
-    var iv = setInterval(function () {
-      if (g !== gen) { clearInterval(iv); return; }
-      ticks++;
-      var els = $('dice').children;
-      for (var i = 0; i < els.length; i++) paintDie(els[i], 1 + Math.floor(Math.random() * 6));
-      if (ticks >= 8) {
-        clearInterval(iv); rolling = false; busy = false; renderAll(); if (cb) cb();
-      }
-    }, 62);
+    busy = true; rolling = true; renderAll(); // the dice turn into view (see renderDice)
+    later(function () { rolling = false; busy = false; renderAll(); if (cb) cb(); }, 520);
   }
 
   function setDice(a, b, c0, c1) {
@@ -190,6 +185,7 @@
   function showOffer() {
     $('offer-text').textContent = 'The stakes would go from ' + S.cube.v + ' to ' + (S.cube.v * 2) + '. Take it, or drop and lose ' + S.cube.v + (S.cube.v === 1 ? ' point' : ' points') + '.';
     $('offer').hidden = false;
+    if (M) M.pulse(document.querySelector('#dyn .cube'));
   }
   function takeOffer() {
     $('offer').hidden = true;
@@ -241,11 +237,9 @@
         if (S.phase !== 'move') return;
         if (i >= seq.length) { later(function () { busy = false; endTurn(); }, 550); return; }
         var m = seq[i++];
-        animateMove(m, function () {
-          applyMove(m);
-          renderAll();
-          if (S.phase === 'move') later(step, 120);
-        });
+        applyMove(m);
+        renderAll(); // the checker glides (MOVE 420ms) while we wait
+        if (S.phase === 'move') later(step, 480);
       }
       step();
     }, 350);
@@ -285,8 +279,8 @@
   }
 
   /* ---------- rendering ---------- */
-  function ckHTML(color, pos, cls, txt) {
-    return '<div class="ck ' + color + (cls ? ' ' + cls : '') + '" style="left:' + pos.l.toFixed(1) + 'px;top:' + pos.t.toFixed(1) + 'px">' + (txt || '') + '</div>';
+  function ckHTML(color, pos, cls, txt, data) {
+    return '<div class="ck ' + color + (cls ? ' ' + cls : '') + '"' + (data || '') + ' style="left:' + pos.l.toFixed(1) + 'px;top:' + pos.t.toFixed(1) + 'px">' + (txt || '') + '</div>';
   }
   function buildStatic() {
     var h = '', x, pi;
@@ -334,7 +328,7 @@
         if (hide && hide.pt === x && i === n - 1) continue;
         cls = '';
         if (i === n - 1 && myTurn && color === 'w' && froms[x]) cls = sel === x ? 'sel' : (sel === null ? 'can' : '');
-        h += ckHTML(color, slotAt(x, i, n), cls, (n > 5 && i === n - 1) ? n : '');
+        h += ckHTML(color, slotAt(x, i, n), cls, (n > 5 && i === n - 1) ? n : '', ' data-pt="' + x + '" data-i="' + i + '"');
       }
     }
     // bar
@@ -343,14 +337,14 @@
       for (i = 0; i < k; i++) {
         if (hide && hide.pt === (pidx === 0 ? 25 : 0) && i === k - 1) continue;
         cls = (pidx === 0 && i === k - 1 && myTurn && froms[25]) ? (sel === 25 ? 'sel' : 'can') : '';
-        h += ckHTML(col, barSlot(col, i, k), cls, '');
+        h += ckHTML(col, barSlot(col, i, k), cls, '', ' data-bar="' + col + '" data-i="' + i + '"');
       }
     });
     // borne off
     ['w', 'd'].forEach(function (col, pidx) {
       for (i = 0; i < bd.off[pidx]; i++) {
         pos = offSlot(col, i);
-        h += '<div class="off ' + col + '" style="left:' + pos.l.toFixed(1) + 'px;top:' + pos.t.toFixed(1) + 'px"></div>';
+        h += '<div class="off ' + col + '" data-off="' + col + '" data-i="' + i + '" style="left:' + pos.l.toFixed(1) + 'px;top:' + pos.t.toFixed(1) + 'px"></div>';
       }
     });
     h += rings;
@@ -360,6 +354,7 @@
       h += '<div class="cube' + (S.cube.v >= 16 ? ' small' : '') + '" style="left:' + pos.l.toFixed(1) + 'px;top:' + pos.t.toFixed(1) + 'px">' + S.cube.v + '</div>';
     }
     $('dyn').innerHTML = h;
+    afterBoard();
   }
 
   function paintDie(el, v) {
@@ -367,19 +362,31 @@
     for (var k = 0; k < 9; k++) pips[k].className = on.indexOf(k) >= 0 ? 'on' : '';
   }
   function renderDice() {
-    var box = $('dice'), avail = S.phase === 'move' ? S.rem.slice() : [], h = '', i, el;
-    var k;
-    box.innerHTML = '';
-    for (i = 0; i < S.dice.length; i++) {
-      el = document.createElement('div');
-      el.className = 'die' + (S.dcol[i] === 1 ? ' dk' : '');
-      for (k = 0; k < 9; k++) el.appendChild(document.createElement('i'));
-      var ai = avail.indexOf(S.dice[i]);
-      if (ai >= 0) avail.splice(ai, 1); else el.classList.add('used');
-      if (rolling) { el.classList.add('rolling'); el.classList.remove('used'); }
+    var box = $('dice'), avail = S.phase === 'move' ? S.rem.slice() : [], i, k, el;
+    var fresh = rolling && !rollShown; rollShown = rolling;
+    if (fresh || box.children.length !== S.dice.length) { // new roll: build the dice anew
+      box.innerHTML = '';
+      for (i = 0; i < S.dice.length; i++) {
+        el = document.createElement('div');
+        for (k = 0; k < 9; k++) el.appendChild(document.createElement('i'));
+        box.appendChild(el);
+      }
+    }
+    for (i = 0; i < S.dice.length; i++) { // otherwise update in place so used dice can fade
+      el = box.children[i];
+      var ai = avail.indexOf(S.dice[i]), used = ai < 0 && !rolling;
+      if (ai >= 0) avail.splice(ai, 1);
+      el.className = 'die' + (S.dcol[i] === 1 ? ' dk' : '') + (used ? ' used' : '');
       paintDie(el, S.dice[i]);
       el.setAttribute('aria-label', 'Die showing ' + S.dice[i]);
-      box.appendChild(el);
+      if (fresh && M && !M.reduced()) {
+        var d = i * 60;
+        el.animate([{ opacity: 0, transform: 'translateY(8px) rotate(-90deg)' }, { opacity: 1, transform: 'none' }],
+          { duration: M.DUR, easing: M.EASE, delay: d, fill: 'backwards' });
+        Array.prototype.forEach.call(el.querySelectorAll('i.on'), function (p) {
+          p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: M.DUR, easing: M.EASE, delay: d + 120, fill: 'backwards' });
+        });
+      }
     }
   }
 
@@ -427,7 +434,11 @@
     d.hidden = !(S.phase === 'roll' && S.cur === 0 && canDouble(0));
     d.textContent = 'Double to ' + S.cube.v * 2;
     d.disabled = busy;
-    dn.hidden = !doneReady();
+    var showDone = doneReady();
+    dn.hidden = !showDone;
+    if (showDone && !doneShown && M && !M.reduced()) // border and fill ease in when Done becomes available
+      dn.animate([{ background: 'transparent', color: 'var(--ink)', borderColor: 'var(--line)' }, {}], { duration: 260, easing: M.EASE });
+    doneShown = showDone;
     $('btn-undo').disabled = !(humanCanMove() && S.snaps.length > 0);
     $('info').textContent = infoText();
   }
@@ -464,29 +475,59 @@
     if (S) renderAll();
   }
 
-  /* ---------- computer move animation ---------- */
-  function animateMove(m, cb) {
-    var bd = S.bd, color = 'd', from, to, n, c;
-    if (m.f === 0) { n = bd.bar[1]; from = barSlot('d', n - 1, n); }
+  /* ---------- checker motion ---------- */
+  // Called before a move changes the board: remembers where the checker was (and any hit checker),
+  // so afterBoard() can glide each one to its new spot. A multi-step path stays one glide.
+  function noteMove(m) {
+    var bd = S.bd, ci = S.cur, color = ci === 0 ? 'w' : 'd', other = ci === 0 ? 'd' : 'w', n, from, i, e;
+    if ((ci === 0 && m.f === 25) || (ci === 1 && m.f === 0)) { n = bd.bar[ci]; from = barSlot(color, n - 1, n); }
     else { n = Math.abs(bd.b[m.f]); from = slotAt(m.f, n - 1, n); }
-    if (m.off) to = offSlot('d', bd.off[1]);
-    else {
-      c = bd.b[m.t]; n = c > 0 ? 0 : -c; // opposing blot is replaced
-      to = slotAt(m.t, n, n + 1);
+    var to = m.off ? { k: 'off', col: color } : { k: 'pt', x: m.t, col: color };
+    if (m.hit) pending.push({ from: slotAt(m.t, 0, 1), to: { k: 'bar', col: other } });
+    for (i = 0; i < pending.length; i++) {
+      e = pending[i];
+      if (e.to.k === 'pt' && e.to.col === color && e.to.x === m.f) { e.to = to; return; }
     }
-    hide = { pt: m.f };
-    renderBoard();
-    var f = document.createElement('div');
-    f.className = 'ck d fly';
-    f.style.left = from.l + 'px'; f.style.top = from.t + 'px';
-    $('fly').appendChild(f);
-    void f.offsetWidth;
-    f.style.left = to.l + 'px'; f.style.top = to.t + 'px';
-    later(function () {
-      if (f.parentNode) f.parentNode.removeChild(f);
-      hide = null;
-      cb();
-    }, 380);
+    pending.push({ from: from, to: to });
+  }
+  function findChecker(to) {
+    var bd = S.bd, idx = to.col === 'w' ? 0 : 1, n, q;
+    if (to.k === 'pt') { n = Math.abs(bd.b[to.x]); q = '[data-pt="' + to.x + '"]'; }
+    else if (to.k === 'bar') { n = bd.bar[idx]; q = '[data-bar="' + to.col + '"]'; }
+    else { n = bd.off[idx]; q = '[data-off="' + to.col + '"]'; }
+    return n ? $('dyn').querySelector(q + '[data-i="' + (n - 1) + '"]') : null;
+  }
+  // After the board is rebuilt: glide moved checkers, lift a newly selected one, ripple its destinations, pulse the cube.
+  function afterBoard() {
+    var list = pending, selEl = null, cube = document.querySelector('#dyn .cube');
+    pending = [];
+    var cubeNow = { v: S.cube.v, own: S.cube.own, pos: cubePos() };
+    var prevCube = lastCube; lastCube = cubeNow;
+    var newSel = sel !== shownSel; shownSel = sel;
+    if (!M || M.reduced()) return;
+    list.forEach(function (p) {
+      var el = findChecker(p.to); if (!el) return;
+      var dx = p.from.l - parseFloat(el.style.left), dy = p.from.t - parseFloat(el.style.top);
+      if (Math.abs(dx) + Math.abs(dy) < 1) return;
+      el.style.zIndex = 5;
+      var a = el.animate([{ translate: dx + 'px ' + dy + 'px' }, { translate: '0px 0px' }], { duration: M.MOVE, easing: M.EASE, fill: 'backwards' });
+      a.onfinish = a.oncancel = function () { el.style.zIndex = ''; };
+    });
+    if (newSel && sel !== null) {
+      selEl = $('dyn').querySelector('.ck.sel');
+      if (selEl) selEl.animate([{ translate: '0px 0px' }, { translate: '0px -4px' }], { duration: M.DUR, easing: M.EASE });
+      var marks = Array.prototype.slice.call($('dyn').querySelectorAll('.ring')); // legal destinations fade/rise in, nearest first
+      for (var x = 1; x <= 24; x++) { var t = $('t' + x); if (t.classList.contains('dest') || t.classList.contains('hitd')) marks.push(t); }
+      M.ripple(marks, selEl || $('t' + sel), 35, function (el, d) {
+        if (el.classList.contains('ring')) M.enter(el, d, 6);
+        else el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: M.DUR, easing: M.EASE, delay: d, fill: 'backwards' });
+      });
+    }
+    if (cube && prevCube && cubeNow.v > prevCube.v) { // the cube was doubled: it travels if it changed side, and pulses once
+      var dy2 = prevCube.pos.t - cubeNow.pos.t;
+      if (dy2) cube.animate([{ translate: '0px ' + dy2 + 'px' }, { translate: '0px 0px' }], { duration: M.MOVE, easing: M.EASE, fill: 'backwards' });
+      M.pulse(cube);
+    }
   }
 
   /* ---------- input ---------- */

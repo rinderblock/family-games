@@ -615,8 +615,11 @@ var GemLogic = (function () {
     gemLayer.appendChild(el); return el;
   }
   function fallTime(d) { return d <= 0 ? 0 : 150 + 55 * d; }
-  function moveGem(el, r, c, ms, ease) {
-    el.style.transition = ms ? 'transform ' + ms + 'ms ' + (ease || 'cubic-bezier(.3,.05,.55,1.1)') + ', opacity .2s' : 'none';
+  var EASE = typeof Motion !== 'undefined' ? Motion.EASE : 'cubic-bezier(.32,.72,0,1)';
+  function moveGem(el, r, c, ms, delay) {
+    if (ms && typeof Motion !== 'undefined' && Motion.reduced()) ms = 0;
+    var dl = delay ? ' ' + delay + 'ms' : '';
+    el.style.transition = ms ? 'transform ' + ms + 'ms ' + EASE + dl + ', opacity 260ms ' + EASE + dl : 'none';
     el._r = r; el._c = c; place(el, r, c);
   }
 
@@ -639,20 +642,27 @@ var GemLogic = (function () {
   function gemIcon(t) { var d = document.createElement('span'); d.className = 'icon'; d.appendChild(useSvg('gem' + t)); return d; }
   function chip(iconNode, label, done) {
     var d = document.createElement('div'); d.className = 'chip' + (done ? ' done' : '');
-    d.appendChild(iconNode); var s = document.createElement('span'); s.className = 'ct'; s.textContent = label; d.appendChild(s); return d;
+    d.appendChild(iconNode); var s = document.createElement('span'); s.className = 'ct'; s.textContent = label; d.appendChild(s);
+    return d;
   }
   function plainIcon(cls) { var d = document.createElement('span'); d.className = 'icon ' + cls; return d; }
+  var goalDone = null;
   function renderGoals() {
     var box = $('goals'); box.innerHTML = '';
+    var prev = goalDone, now = []; goalDone = now;
+    function add(el, done) {
+      var i = now.length; now.push(!!done); box.appendChild(el);
+      if (done && prev && !prev[i] && typeof Motion !== 'undefined') Motion.pulse(el);
+    }
     if (mode === 'endless') { box.appendChild(chip(plainIcon('i-star'), 'Best ' + prog.best, false)); return; }
-    var g = lv.goal, cn = L.counts(board);
-    if (g.score) box.appendChild(chip(plainIcon('i-star'), 'Score ' + Math.min(disp.score, g.score) + ' / ' + g.score, disp.score >= g.score));
+    var g = lv.goal;
+    if (g.score) add(chip(plainIcon('i-star'), 'Score ' + Math.min(disp.score, g.score) + ' / ' + g.score, disp.score >= g.score), disp.score >= g.score);
     if (g.collect) Object.keys(g.collect).forEach(function (k) {
       var have = Math.min(disp.collected[k] | 0, g.collect[k]);
-      box.appendChild(chip(gemIcon(+k), have + ' / ' + g.collect[k], have >= g.collect[k]));
+      add(chip(gemIcon(+k), have + ' / ' + g.collect[k], have >= g.collect[k]), have >= g.collect[k]);
     });
-    if (g.stones) box.appendChild(chip(plainIcon('i-stone'), 'Stones ' + disp.stones, disp.stones === 0));
-    if (g.tiles) box.appendChild(chip(plainIcon('i-tile'), 'Tiles ' + disp.tiles, disp.tiles === 0));
+    if (g.stones) add(chip(plainIcon('i-stone'), 'Stones ' + disp.stones, disp.stones === 0), disp.stones === 0);
+    if (g.tiles) add(chip(plainIcon('i-tile'), 'Tiles ' + disp.tiles, disp.tiles === 0), disp.tiles === 0);
   }
   function renderHud() {
     $('score').textContent = disp.score;
@@ -675,15 +685,11 @@ var GemLogic = (function () {
   /* ---------- effects ---------- */
   function cx(c) { return posX(c) + cell / 2; }
   function cy(r) { return posY(r) + cell / 2; }
-  function sparkle(r, c, t) {
-    for (var i = 0; i < 6; i++) {
-      var s = document.createElement('i'); s.className = 'spark c' + (t >= 0 ? t : 'p');
-      var a = Math.random() * 6.283, d = cell * (0.35 + Math.random() * 0.4);
-      s.style.left = cx(c) + 'px'; s.style.top = cy(r) + 'px';
-      s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d + 'px');
-      fxLayer.appendChild(s);
-      (function (n) { setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 520); })(s);
-    }
+  function sparkle(r, c) {
+    var n = document.createElement('i'); n.className = 'ring';
+    n.style.left = cx(c) + 'px'; n.style.top = cy(r) + 'px';
+    fxLayer.appendChild(n);
+    setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 520);
   }
   function beam(cls, x, y, w, h) {
     var b = document.createElement('div'); b.className = 'beam ' + cls;
@@ -744,23 +750,29 @@ var GemLogic = (function () {
         var e = els[g.id]; if (!e) return;
         paintGem(e, g); e.classList.add('born'); (function (x) { setTimeout(function () { x.classList.remove('born'); }, 400); })(e);
       });
-      var maxd = 0;
+      var maxd = 0, maxdel = 0;
       for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
         var s = w.grid[r][c]; if (!s) continue;
         var el = els[s.id];
         if (!el) { el = makeGemEl(s); els[s.id] = el; el.classList.add('fresh'); moveGem(el, s.fr, c, 0); void el.offsetWidth; }
         var from = el._r === undefined ? s.fr : el._r, d = r - from;
         if (d > maxd) maxd = d;
-        if (d !== 0) { moveGem(el, r, c, fallTime(d)); }
+        if (d !== 0) {
+          var near = 99;
+          w.cleared.forEach(function (g) { near = Math.min(near, Math.max(Math.abs(g.r - r), Math.abs(g.c - c))); });
+          var dl = near === 99 ? 0 : Math.min(near, 4) * 30;
+          if (dl > maxdel) maxdel = dl;
+          moveGem(el, r, c, fallTime(d), dl);
+        }
         if (s.fr !== null) { (function (x) { requestAnimationFrame(function () { x.classList.remove('fresh'); }); })(el); }
       }
-      await sleep(fallTime(maxd) + 40);
+      await sleep(fallTime(maxd) + maxdel + 40);
     }
   }
 
   function shuffleAnim() {
     for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
-      var g = board.g[r][c]; if (!g) continue; var e = els[g.id]; if (e) moveGem(e, r, c, 420, 'ease-in-out');
+      var g = board.g[r][c]; if (!g) continue; var e = els[g.id]; if (e) moveGem(e, r, c, 420);
     }
   }
 
@@ -784,7 +796,7 @@ var GemLogic = (function () {
     saveGame();
   }
   function begin() {
-    hideAll(); buildStatic(); buildGems(); syncDisp(); renderHud(); layout(); resetHint();
+    goalDone = null; hideAll(); buildStatic(); buildGems(); syncDisp(); renderHud(); layout(); resetHint();
     if (mode === 'endless') {}
   }
   function resumeFrom(sv) {
@@ -804,13 +816,13 @@ var GemLogic = (function () {
     var ea = els[ga.id], eb = els[gb.id];
     var res = L.trySwap(board, a, b);
     sndSwap();
-    moveGem(ea, b[0], b[1], 150, 'ease-in-out'); moveGem(eb, a[0], a[1], 150, 'ease-in-out');
-    await sleep(160);
+    moveGem(ea, b[0], b[1], 200); moveGem(eb, a[0], a[1], 200);
+    await sleep(210);
     if (!res.valid) {
       sndBad();
       ea.classList.add('shake'); eb.classList.add('shake');
-      moveGem(ea, a[0], a[1], 150, 'ease-in-out'); moveGem(eb, b[0], b[1], 150, 'ease-in-out');
-      await sleep(170);
+      moveGem(ea, a[0], a[1], 200); moveGem(eb, b[0], b[1], 200);
+      await sleep(220);
       ea.classList.remove('shake'); eb.classList.remove('shake');
       busy = false; resetHint(); return;
     }
@@ -947,6 +959,7 @@ var GemLogic = (function () {
       box.appendChild(b);
     }
     $('levels').hidden = false;
+    if (typeof Motion !== 'undefined') Motion.ripple(box.children, box.firstChild, 30, function (el, d) { Motion.enter(el, Math.min(d, 450), 8); });
     var cur = box.querySelector('.lv:not(.locked):not(.done)');
     if (cur) cur.scrollIntoView({ block: 'center' });
   }

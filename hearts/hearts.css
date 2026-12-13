@@ -25,12 +25,12 @@ body {
   flex: none; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; padding: 5px calc(8px + env(safe-area-inset-right)) 5px calc(8px + env(safe-area-inset-left));
   border-bottom: 1px solid var(--line);
 }
-.chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 99px; background: var(--ground); font-size: 14px; transition: border-color 260ms var(--ease); }
+.chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 99px; background: var(--ground); font-size: 14px; outline: 1px solid transparent; transition: border-color var(--fast) var(--ease), outline-color var(--fast) var(--ease); }
 .chip b { font-weight: 600; max-width: 7em; overflow: hidden; text-overflow: ellipsis; }
 .chip .tot { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; }
 .chip small { font-family: var(--mono); font-size: 12px; color: var(--red); font-variant-numeric: tabular-nums; min-width: 1.6em; }
 .chip small:empty { min-width: 0; }
-.chip.turn { border-color: var(--ink); outline: 1px solid var(--ink); }
+.chip.turn { border-color: var(--ink); outline-color: var(--ink); }
 
 /* Table: north / west-trick-east / message / hand */
 #table {
@@ -46,7 +46,7 @@ body {
 #msg { font-size: 16px; font-weight: 600; text-align: center; }
 #hand { grid-column: 1 / 4; grid-row: 4; position: relative; height: calc(var(--cw) * 1.4 + var(--cw) * .32); }
 
-.seat { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ground); min-width: 70px; transition: border-color 260ms var(--ease); }
+.seat { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ground); min-width: 70px; outline: 1px solid transparent; transition: border-color var(--fast) var(--ease), outline-color var(--fast) var(--ease); }
 .seat .nm { font-weight: 600; font-size: 15px; max-width: 8em; overflow: hidden; text-overflow: ellipsis; }
 .seat .hp { font-family: var(--mono); font-size: 12px; color: var(--red); min-height: 1.2em; }
 .seat .back { position: relative; display: block; --cw: calc(var(--tw) * .55); }
@@ -55,31 +55,22 @@ body {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-style: normal;
   font-weight: 700; font-family: var(--mono); font-size: calc(var(--cw) * .5); color: var(--ink);
 }
-.seat.turn { border-color: var(--ink); outline: 1px solid var(--ink); }
+.seat.turn { border-color: var(--ink); outline-color: var(--ink); }
 .seat.empty .back { opacity: .3; }
 
 /* Hand */
-#hand .card.hc { position: absolute; top: calc(var(--cw) * .32); cursor: pointer; transition: transform .15s var(--ease), opacity .15s var(--ease); }
-#hand .card.sel { transform: translateY(calc(var(--cw) * -.3)); border-color: var(--ink); outline: 2px solid var(--ink); outline-offset: 1px; }
+#hand .card.hc { position: absolute; top: calc(var(--cw) * .32); cursor: pointer; outline: 2px solid transparent; outline-offset: 1px;
+  transition: transform var(--dur) var(--ease), border-color var(--fast) var(--ease), outline-color var(--fast) var(--ease), opacity var(--fast) var(--ease); }
+#hand .card.sel { transform: translateY(calc(var(--cw) * -.3)); border-color: var(--ink); outline-color: var(--ink); }
 #hand .card.recv { border-color: var(--ink); outline: 2px dashed var(--ink); outline-offset: 1px; }
 #hand .card.dim { opacity: .45; }
-.card.nope { animation: nope .3s; }
-@keyframes nope { 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
 
 /* Trick cards */
-.tc { position: absolute; transition: transform .4s ease-in, opacity .4s ease-in; }
+.tc { position: absolute; transition: transform var(--move) var(--ease), opacity var(--fast) var(--ease); }
 .tc.pos0 { left: calc(50% - var(--tw) / 2); bottom: 0; }
 .tc.pos2 { left: calc(50% - var(--tw) / 2); top: 0; }
 .tc.pos1 { left: 0; top: calc(50% - var(--tw) * .8); }
 .tc.pos3 { right: 0; top: calc(50% - var(--tw) * .6); }
-.tc.enter { animation: fly .28s ease-out; }
-.tc.enter.pos0 { --fy: 160%; --fx: 0%; } .tc.enter.pos2 { --fy: -160%; --fx: 0%; }
-.tc.enter.pos1 { --fx: -160%; --fy: 0%; } .tc.enter.pos3 { --fx: 160%; --fy: 0%; }
-@keyframes fly { from { transform: translate(var(--fx), var(--fy)); opacity: .4; } to { transform: none; opacity: 1; } }
-.tc.sweep0 { transform: translateY(260%); opacity: 0; }
-.tc.sweep2 { transform: translateY(-260%); opacity: 0; }
-.tc.sweep1 { transform: translateX(-300%); opacity: 0; }
-.tc.sweep3 { transform: translateX(300%); opacity: 0; }
 
 /* Overlays (look comes from common/hairline.css) */
 .overlay {
@@ -96,8 +87,8 @@ body {
 .actions { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
 .seg-label { font-size: 13px; color: var(--muted); margin: 10px 0 6px; text-align: left; }
 .seg { display: flex; gap: 8px; }
-.seg button { flex: 1; font: inherit; font-size: 16px; font-weight: 600; min-height: 40px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--ink); }
-.seg button.on { border-color: var(--ink); outline: 1px solid var(--ink); }
+.seg button { flex: 1; transition: border-color var(--fast) var(--ease), outline-color var(--fast) var(--ease); outline: 1px solid transparent; font: inherit; font-size: 16px; font-weight: 600; min-height: 40px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--ink); }
+.seg button.on { border-color: var(--ink); outline-color: var(--ink); }
 .names { display: flex; gap: 8px; }
 .names input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 8px; border: 1px solid var(--mid); border-radius: 10px; background: var(--ground); color: var(--ink); -webkit-user-select: text; user-select: text; }
 table.score { width: 100%; border-collapse: collapse; font-size: 17px; }

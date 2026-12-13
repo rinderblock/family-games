@@ -338,6 +338,9 @@ var TienLenCore = (function () {
   if (settings.sort !== 'suit') settings.sort = 'rank';
   var stats = Object.assign({ played: 0, won: 0 }, load(KEY_STATS, {}));
   var S = null, timer = null, justPlayed = -1, sweeping = false, holdOver = false, sel = [];
+  var M = typeof Motion !== 'undefined' ? Motion : null;
+  var dealPending = true, tapIdx = -1, trickKey = '', handKey = '', prevPassed = null;
+  function idKey(el) { return el.dataset ? el.dataset.id : null; }
 
   function pname(p) {
     if (p === 0) return 'You';
@@ -367,7 +370,7 @@ var TienLenCore = (function () {
     S = H.newMatch(opts());
     resetUi(); post(); save(); step();
   }
-  function resetUi() { justPlayed = -1; sweeping = false; sel = []; holdOver = false; }
+  function resetUi() { justPlayed = -1; sweeping = false; sel = []; holdOver = false; dealPending = true; prevPassed = null; }
   function nextGame() {
     S.opts = opts();
     H.nextGame(S);
@@ -429,6 +432,7 @@ var TienLenCore = (function () {
     if (!el || !S || S.phase !== 'play' || sweeping) return;
     var id = +el.dataset.id, i = sel.indexOf(id);
     if (i >= 0) sel.splice(i, 1); else sel.push(id);
+    tapIdx = Array.prototype.indexOf.call(handEl.children, el);
     render();
   }
 
@@ -443,20 +447,61 @@ var TienLenCore = (function () {
     for (var i = 0; i < n; i++) { kids[i].style.left = (off + i * st) + 'px'; kids[i].style.zIndex = i + 1; }
   }
   function renderHand() {
-    handEl.textContent = '';
     sel = sel.filter(function (c) { return S.hands[0].indexOf(c) >= 0; });
-    H.sortHand(S.hands[0], settings.sort).forEach(function (id) {
-      var el = C.el(id);
+    var old = {}, order = H.sortHand(S.hands[0], settings.sort), key = order.join(',');
+    Array.prototype.forEach.call(handEl.children, function (el) { old[el.dataset.id] = el; });
+    var before = M && key !== handKey ? M.snap(handEl.children, idKey) : null;
+    // origin of the lift stagger: the tapped card, else the middle of the cards that change
+    var changed = [], i;
+    order.forEach(function (id, k) { var e = old[id]; if (e && e.classList.contains('sel') !== (sel.indexOf(id) >= 0)) changed.push(k); });
+    var origin = tapIdx >= 0 && tapIdx < order.length ? tapIdx : (changed.length ? changed[changed.length >> 1] : -1);
+    tapIdx = -1;
+    var keep = {};
+    order.forEach(function (id, k) {
+      var el = old[id] || C.el(id);
+      keep[id] = 1;
       el.classList.add('hc');
-      if (sel.indexOf(id) >= 0) el.classList.add('sel');
-      handEl.appendChild(el);
+      el.style.transitionDelay = M && changed.indexOf(k) >= 0 ? M.delay(k, origin, 40) + 'ms' : '';
+      el.classList.toggle('sel', sel.indexOf(id) >= 0);
+      if (handEl.children[k] !== el) handEl.insertBefore(el, handEl.children[k] || null);
     });
+    Object.keys(old).forEach(function (id) { if (!keep[id] && old[id].parentNode === handEl) handEl.removeChild(old[id]); });
     layoutFan(handEl, 0.7);
+    if (M && before && !dealPending) M.glide(handEl.children, before, idKey);
+    handKey = key;
+    if (M && dealPending && order.length) {
+      dealPending = false;
+      var mid = (order.length - 1) / 2;
+      Array.prototype.forEach.call(handEl.children, function (el, k) { M.enter(el, Math.round(Math.abs(k - mid) * 40), 18); });
+    }
   }
+  // a played combination glides from where the cards were (hand) or from the seat that played them
+  function glideTrick(box, before, fromSeat) {
+    if (!M || M.reduced()) return;
+    if (before && before.size) { M.glide(box.children, before, idKey, { origin: 0, step: 40, dur: M.MOVE }); return; }
+    if (!fromSeat || !fromSeat.getBoundingClientRect) return;
+    var s = fromSeat.getBoundingClientRect(), sx = s.left + s.width / 2, sy = s.top + s.height / 2;
+    Array.prototype.forEach.call(box.children, function (el, i) {
+      if (!el.animate) return;
+      var r = el.getBoundingClientRect();
+      el.animate([{ translate: (sx - r.left - r.width / 2) + 'px ' + (sy - r.top - r.height / 2) + 'px', opacity: .3 }, { translate: '0px 0px', opacity: 1 }],
+        { duration: M.MOVE, easing: M.EASE, delay: i * 40, fill: 'backwards' });
+    });
+  }
+  var handBefore = null;
   function renderTrick() {
     var box = $('cards'), label = $('combo-label');
+    var key = S.cur ? S.cur.cards.join(',') : '';
+    if (S.cur && key === trickKey) { // same pile as before: leave the cards (and any animation) alone
+      label.textContent = pname(S.cur.p) + ' - ' + H.describe(S.cur) + (S.cur.chop ? ' (chop!)' : '');
+      return;
+    }
+    var wasKey = trickKey, ghosts = [];
+    trickKey = key;
+    if (M && S.cur && wasKey && !sweeping) ghosts = Array.prototype.slice.call(box.children);
     box.textContent = ''; box.className = '';
     if (!S.cur) {
+      if (M && wasKey && !holdOver) M.draw(box, { radius: 10 });
       label.textContent = S.phase === 'gameover' ? '' : (S.round > 1 || S.plays ? 'New round - ' : '') + pname(S.turn) + (S.turn === 0 ? ' lead' : ' leads');
       return;
     }
@@ -466,11 +511,19 @@ var TienLenCore = (function () {
       var el = C.el(id);
       el.classList.add('tc', 'pos' + cur.p);
       if (cur.chop) el.classList.add('chop');
-      if (justPlayed === cur.p) el.classList.add('enter');
       box.appendChild(el);
     });
+    var fromSeat = justPlayed === cur.p && cur.p > 0 ? $('seat' + cur.p) : null;
     justPlayed = -1;
     layoutFan(box, 0.62);
+    glideTrick(box, cur.p === 0 ? handBefore : null, fromSeat);
+    // the previous pile eases down and fades out beneath the new cards
+    ghosts.forEach(function (g) {
+      g.style.zIndex = 0; g.style.pointerEvents = 'none'; box.appendChild(g);
+      if (!g.animate) { g.remove(); return; }
+      var a = g.animate([{ opacity: 1, translate: '0px 0px' }, { opacity: 0, translate: '0px 10px' }], { duration: M.MOVE, easing: M.EASE, fill: 'forwards' });
+      a.onfinish = function () { g.remove(); };
+    });
   }
   function tagFor(p) {
     if (S.out[p]) return PLACES[S.finish.indexOf(p)] ? ' ' + PLACES[S.finish.indexOf(p)] : ' Out';
@@ -488,6 +541,7 @@ var TienLenCore = (function () {
       else if (n === 1) hp.textContent = '1 card left!';
       else hp.textContent = '';
       seat.classList.toggle('turn', S.phase === 'play' && !S.roundOver && S.turn === p);
+      if (M && prevPassed && S.passed[p] && !prevPassed[p]) M.pulse(seat);
       seat.classList.toggle('last', !!S.cur && S.cur.p === p);
       seat.classList.toggle('passed', !!S.passed[p]);
       seat.classList.toggle('warn', n === 1 && S.phase === 'play');
@@ -495,6 +549,7 @@ var TienLenCore = (function () {
     }
   }
   function renderScorebar() {
+    var firstPass = prevPassed;
     var chips = document.querySelectorAll('#scorebar .chip');
     for (var p = 0; p < 4; p++) {
       var c = chips[p];
@@ -505,6 +560,7 @@ var TienLenCore = (function () {
       if (S.hands[p].length === 1 && S.phase === 'play') tag = ' 1 card!';
       if (tag) c.dataset.tag = tag.trim(); else delete c.dataset.tag;
       c.classList.toggle('turn', S.phase === 'play' && !S.roundOver && S.turn === p);
+      if (M && firstPass && S.passed[p] && !firstPass[p] && S.phase === 'play') M.pulse(c);
       c.classList.toggle('passed', !!S.passed[p]);
       c.classList.toggle('warn', S.hands[p].length === 1 && S.phase === 'play');
     }
@@ -544,7 +600,10 @@ var TienLenCore = (function () {
   }
   function render() {
     if (!S) return;
+    // remember where my cards are before they are rebuilt, so a played combination can glide from them
+    handBefore = M ? M.snap(handEl.children, idKey) : null;
     renderScorebar(); renderSeats(); renderTrick(); renderHand(); renderMsg(); renderOverlay();
+    prevPassed = S.passed.slice();
   }
 
   // ---------- dialogs ----------

@@ -335,7 +335,9 @@ var SpadesCore = (function () {
   if (typeof document === 'undefined') return; // headless tests load only SpadesCore
   var H = SpadesCore, C = Cards;
   var KEY_GAME = 'fg-spades-game-v1', KEY_SET = 'fg-spades-settings-v1', KEY_STATS = 'fg-spades-stats-v1';
-  var AI_DELAY = 500, TRICK_PAUSE = 1000, SWEEP_MS = 420;
+  var AI_DELAY = 500, TRICK_PAUSE = 1000, SWEEP_MS = 540; // sweep: 420ms travel + up to 120ms stagger
+  var M = typeof Motion !== 'undefined' ? Motion : null;
+  var dealt = false, flyFrom = null; // one-shot hints for the next render
   var DEFAULT_NAMES = ['West', 'North', 'East'];
   var $ = function (id) { return document.getElementById(id); };
 
@@ -380,7 +382,7 @@ var SpadesCore = (function () {
   function startNew() {
     clearTimeout(timer);
     S = H.newGame(settings.target, settings.blindNil);
-    justPlayed = -1; sweeping = false; bidSel = -1;
+    justPlayed = -1; sweeping = false; bidSel = -1; dealt = true;
     save(); step();
   }
   function afterResolve() {
@@ -413,21 +415,39 @@ var SpadesCore = (function () {
   function aiMove() {
     timer = null;
     var p = S.turn;
-    H.playCard(S, p, H.aiPlay(S, p));
+    var card = H.aiPlay(S, p), seatBack = $('seat' + p).querySelector('.back');
+    flyFrom = { id: card, rect: seatBack.getBoundingClientRect() };
+    H.playCard(S, p, card);
     justPlayed = p; save(); step();
   }
   function sweep() {
     var w = S.trick[C.trickWinner(S.trick, C.SPADES)].p;
     sweeping = true;
     var cards = $('trick').querySelectorAll('.card');
-    for (var i = 0; i < cards.length; i++) cards[i].classList.add('sweep' + w);
+    sweepTo(cards, w);
     $('msg').textContent = pname(w) + (w === 0 ? ' take the trick' : ' takes the trick');
     timer = setTimeout(function () {
       timer = null; sweeping = false;
       H.resolveTrick(S); afterResolve(); save(); step();
     }, SWEEP_MS);
   }
+  // The four trick cards glide to the winner's seat, nearest first (40ms apart), fading out at the end.
+  function sweepTo(cards, w) {
+    var dest = (w === 0 ? $('hand') : $('seat' + w)).getBoundingClientRect(), tx = dest.left + dest.width / 2, ty = dest.top + dest.height / 2;
+    var list = Array.prototype.map.call(cards, function (el) {
+      var r = el.getBoundingClientRect(), dx = tx - (r.left + r.width / 2), dy = ty - (r.top + r.height / 2);
+      return { el: el, dx: dx, dy: dy, d: Math.hypot(dx, dy) };
+    }).sort(function (a, b) { return a.d - b.d; });
+    list.forEach(function (o, n) {
+      var d = M && !M.reduced() ? M.delay(n, 0, 40) : 0;
+      o.el.style.transitionDelay = d + 'ms, ' + (d + 200) + 'ms';
+      o.el.style.transform = 'translate(' + o.dx + 'px,' + o.dy + 'px)';
+      o.el.style.opacity = 0;
+    });
+  }
   function humanPlay(id) {
+    var src = handEl.querySelector('.card[data-id="' + id + '"]');
+    if (src) flyFrom = { id: id, rect: src.getBoundingClientRect() };
     H.playCard(S, 0, id);
     justPlayed = 0; save(); step();
   }
@@ -437,7 +457,7 @@ var SpadesCore = (function () {
     var id = +el.dataset.id;
     if (S.phase === 'play' && S.turn === 0 && S.trick.length < 4 && !sweeping) {
       if (H.legalPlays(S, 0).indexOf(id) >= 0) humanPlay(id);
-      else { el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); }
+      else if (M) M.nope(el);
     }
   }
   function doBid(bid, blind) {
@@ -445,6 +465,14 @@ var SpadesCore = (function () {
     S.blindAsked = true;
     H.placeBid(S, 0, bid, blind);
     bidSel = -1; save(); step();
+  }
+
+  // A card that was just played flies from where it was (hand card or seat) to its place in the trick.
+  function flyIn(el, from) {
+    if (!M || M.reduced() || !el.animate) return;
+    var r = el.getBoundingClientRect(), f = from.rect;
+    var dx = f.left + f.width / 2 - (r.left + r.width / 2), dy = f.top + f.height / 2 - (r.top + r.height / 2);
+    el.animate([{ translate: dx + 'px ' + dy + 'px' }, { translate: '0px 0px' }], { duration: M.MOVE, easing: M.EASE, fill: 'backwards' });
   }
 
   // ---------- rendering ----------
@@ -458,6 +486,8 @@ var SpadesCore = (function () {
     for (var i = 0; i < n; i++) { kids[i].style.left = (off + i * step_) + 'px'; kids[i].style.zIndex = i + 1; }
   }
   function renderHand() {
+    var key = function (el) { return el.dataset.id; };
+    var before = M ? M.snap(handEl.children, key) : null;
     handEl.textContent = '';
     var hidden = humanBlindPending();
     var myTurn = S.phase === 'play' && S.turn === 0 && S.trick.length < 4 && !sweeping;
@@ -469,6 +499,11 @@ var SpadesCore = (function () {
       handEl.appendChild(el);
     });
     layoutHand();
+    if (!M) { dealt = false; return; }
+    var kids = Array.prototype.slice.call(handEl.children), mid = (kids.length - 1) / 2;
+    if (dealt) kids.forEach(function (el, i) { M.enter(el, M.delay(i, mid, 40)); }); // new hand: rise in from the middle card outward
+    else M.glide(kids, before, key); // the remaining cards slide to close the gap
+    dealt = false;
   }
   function renderTrick() {
     var box = $('trick');
@@ -476,10 +511,11 @@ var SpadesCore = (function () {
     S.trick.forEach(function (t, i) {
       var el = C.el(t.c);
       el.classList.add('tc', 'pos' + t.p);
-      if (justPlayed >= 0 && i === S.trick.length - 1 && t.p === justPlayed) el.classList.add('enter');
       el.style.zIndex = i + 1;
       box.appendChild(el);
+      if (flyFrom && flyFrom.id === t.c) flyIn(el, flyFrom);
     });
+    flyFrom = null;
     justPlayed = -1;
   }
   function bidText(p, withTook) {
@@ -639,7 +675,7 @@ var SpadesCore = (function () {
   $('btn-next').addEventListener('click', function () {
     if (S.phase !== 'handover') return;
     S.blindNil = settings.blindNil; S.target = settings.target;
-    H.nextHand(S); bidSel = -1; save(); step();
+    dealt = true; H.nextHand(S); bidSel = -1; save(); step();
   });
   $('btn-again').addEventListener('click', startNew);
   $('bp-nums').addEventListener('click', function (e) {
@@ -663,7 +699,7 @@ var SpadesCore = (function () {
   // ---------- boot ----------
   var saved = load(KEY_GAME, null);
   if (validState(saved)) { S = saved; if (S.phase !== 'gameover') { S.target = settings.target; } }
-  else S = H.newGame(settings.target, settings.blindNil);
+  else { S = H.newGame(settings.target, settings.blindNil); dealt = true; }
   save();
   step();
 })();

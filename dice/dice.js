@@ -91,6 +91,8 @@ var FiveDice = (function () {
   if (!settings || !(settings.n >= 1 && settings.n <= 4) || !Array.isArray(settings.names)) settings = { n: 1, names: [] };
   var stats = load(KEY_STATS, { played: 0, best: 0 });
   var S = null, busy = false, timer = null, pendingN = settings.n, mode = 'settings';
+  var M = typeof Motion !== 'undefined' ? Motion : null;
+  var lastKey = null, justScored = null, edgeOn = false, overShown = false;
 
   function pname(i) { var n = (settings.names[i] || '').trim(); return n || 'Player ' + (i + 1); }
 
@@ -113,7 +115,7 @@ var FiveDice = (function () {
   function save() { store(KEY_GAME, S); }
 
   function newGame(n) {
-    if (timer) { clearInterval(timer); timer = null; }
+    if (timer) { clearTimeout(timer); timer = null; }
     busy = false;
     settings.n = n; store(KEY_SET, settings);
     S = fresh(n); save();
@@ -131,14 +133,9 @@ var FiveDice = (function () {
     for (var i = 0; i < 5; i++) if (!S.held[i]) { S.dice[i] = randDie(); rolling.push(i); }
     S.rollsLeft--; S.undo = null; save();
     busy = true; renderControls();
-    var els = $('dice').children;
-    rolling.forEach(function (i) { els[i].classList.add('rolling'); });
-    var ticks = 0;
-    timer = setInterval(function () {
-      ticks++;
-      rolling.forEach(function (i) { paint(els[i], 1 + Math.floor(Math.random() * 6)); });
-      if (ticks >= 7) { clearInterval(timer); timer = null; busy = false; renderAll(); }
-    }, 58);
+    var ms = toss(rolling);
+    renderDice();
+    timer = setTimeout(function () { timer = null; busy = false; renderAll(); }, ms);
   }
 
   function toggleHold(i) {
@@ -150,6 +147,7 @@ var FiveDice = (function () {
     if (!canAct() || !rolled()) return;
     var card = S.cards[S.cur];
     if (F.allowed(card, S.dice).indexOf(cat) < 0) return;
+    justScored = { p: S.cur, cat: cat };
     var snap = JSON.parse(JSON.stringify(S)); snap.undo = null;
     F.apply(card, cat, S.dice);
     if (S.cards.every(F.isFull)) {
@@ -178,24 +176,85 @@ var FiveDice = (function () {
   }
 
   /* ---------- rendering ---------- */
-  function paint(el, v) {
-    var pips = el.children, on = PIPS[v] || [];
-    for (var k = 0; k < 9; k++) pips[k].className = on.indexOf(k) >= 0 ? 'on' : '';
-  }
+  /* 3D dice: each die is a cube of six thin-lined faces (opposite faces add to 7).
+     ANG[v] turns the cube so face v looks at the player; TILT shows a little of the sides. */
+  var FACE = ['front', 'top', 'right', 'left', 'bottom', 'back'], FACEV = [1, 2, 3, 4, 5, 6];
+  var ANG = { 0: [0, 0], 1: [0, 0], 2: [-90, 0], 3: [0, -90], 4: [0, 90], 5: [90, 0], 6: [0, 180] };
+  var TILT = 'rotateX(-14deg) rotateY(16deg) ';
+  var ang = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], shown = [-1, -1, -1, -1, -1], flying = [0, 0, 0, 0, 0];
+  function rot(a) { return TILT + 'rotateX(' + a[0] + 'deg) rotateY(' + a[1] + 'deg) rotateZ(' + a[2] + 'deg)'; }
+
   function buildDice() {
     var box = $('dice'); box.innerHTML = '';
     for (var i = 0; i < 5; i++) {
       var b = document.createElement('button'); b.className = 'die'; b.dataset.i = i; b.type = 'button';
-      for (var k = 0; k < 9; k++) b.appendChild(document.createElement('i'));
+      var floor = document.createElement('span'); floor.className = 'floor'; b.appendChild(floor);
+      var lift = document.createElement('span'); lift.className = 'lift'; b.appendChild(lift);
+      var cube = document.createElement('span'); cube.className = 'cube'; lift.appendChild(cube);
+      for (var f = 0; f < 6; f++) {
+        var face = document.createElement('span'); face.className = 'face ' + FACE[f];
+        var on = PIPS[FACEV[f]];
+        for (var k = 0; k < 9; k++) { var pip = document.createElement('i'); if (on.indexOf(k) >= 0) pip.className = 'on'; face.appendChild(pip); }
+        cube.appendChild(face);
+      }
       box.appendChild(b);
     }
+    shown = [-1, -1, -1, -1, -1];
   }
+
+  /* Tosses the given dice: up, tumbling two or three turns, down under gravity, one small bounce.
+     Starts nearest the Roll button and spreads out. Returns ms until every die has landed. */
+  function toss(list) {
+    var els = $('dice').children, reduced = !M || M.reduced(), end = 0;
+    if (reduced) return 120;
+    var btn = $('btn-roll').getBoundingClientRect();
+    var bx = btn.left + btn.width / 2, by = btn.top + btn.height / 2;
+    list.forEach(function (i) {
+      var el = els[i], cube = el.querySelector('.cube'), lift = el.querySelector('.lift'), floor = el.querySelector('.floor');
+      var r = el.getBoundingClientRect(), size = r.width;
+      var dist = Math.hypot(r.left + r.width / 2 - bx, r.top + r.height / 2 - by) / size;
+      var delay = Math.round(dist * 45), dur = 980 + Math.round(Math.random() * 160);
+      var v = S.dice[i], to = ANG[v], from = ang[i].slice();
+      var spinX = (Math.random() < .5 ? -1 : 1) * 360 * (1 + Math.floor(Math.random() * 2));
+      var spinY = (Math.random() < .5 ? -1 : 1) * 360 * (1 + Math.floor(Math.random() * 2));
+      var target = [to[0] + spinX, to[1] + spinY, (Math.random() < .5 ? -360 : 360)];
+      // start from the current angles brought near the target so the spins read as whole turns
+      var h = -size * (1.25 + Math.random() * .35), drift = (Math.random() - .5) * size * .35;
+      var UP = 'cubic-bezier(.25,.6,.4,1)', DOWN = 'cubic-bezier(.6,0,.9,.5)', SETTLE = M.EASE;
+      lift.animate([
+        { transform: 'translate(0px,0px) scale(1)', easing: UP },
+        { transform: 'translate(' + drift + 'px,' + h + 'px) scale(1.14)', offset: .42, easing: DOWN },
+        { transform: 'translate(0px,0px) scale(1)', offset: .8, easing: UP },
+        { transform: 'translate(0px,' + (h * .09) + 'px) scale(1.01)', offset: .89, easing: DOWN },
+        { transform: 'translate(0px,0px) scale(1)' }
+      ], { duration: dur, delay: delay, fill: 'backwards' });
+      cube.animate([
+        { transform: rot(from), easing: 'cubic-bezier(.3,.5,.5,1)' },
+        { transform: rot(target), offset: .8, easing: SETTLE },
+        { transform: rot(target) }
+      ], { duration: dur, delay: delay, fill: 'backwards' });
+      floor.animate([
+        { transform: 'scale(1)', opacity: 1, easing: UP },
+        { transform: 'scale(.55)', opacity: .35, offset: .42, easing: DOWN },
+        { transform: 'scale(1)', opacity: 1, offset: .8 },
+        { transform: 'scale(1)', opacity: 1 }
+      ], { duration: dur, delay: delay, fill: 'backwards' });
+      ang[i] = [to[0], to[1], 0]; shown[i] = v; flying[i] = 1;
+      cube.style.transform = rot(target);
+      setTimeout(function () { flying[i] = 0; cube.style.transform = rot(ang[i]); }, delay + dur + 20);
+      end = Math.max(end, delay + dur);
+    });
+    return end;
+  }
+
   function renderDice() {
     var els = $('dice').children;
     for (var i = 0; i < 5; i++) {
       var el = els[i], v = S.dice[i];
-      paint(el, v);
-      el.classList.remove('rolling');
+      if (v !== shown[i] && !flying[i]) {
+        ang[i] = [ANG[v][0], ANG[v][1], 0]; shown[i] = v;
+        el.querySelector('.cube').style.transform = rot(ang[i]);
+      }
       el.classList.toggle('blank', !v);
       el.classList.toggle('held', !!(v && S.held[i] && S.rollsLeft > 0 && !S.over));
       el.setAttribute('aria-pressed', S.held[i] ? 'true' : 'false');
@@ -233,7 +292,7 @@ var FiveDice = (function () {
     }
     function catRow(c, extraCls) {
       var can = ok.indexOf(c.id) >= 0;
-      var row = '<tr class="' + (can ? 'pick ' : '') + (ready && !can && S.cards[S.cur].s[c.id] === null ? 'off ' : '') + (extraCls || '') + '"' + (can ? ' data-cat="' + c.id + '"' : '') + '><td class="lab">' + c.label + '</td>';
+      var row = '<tr data-id="' + c.id + '" class="' + (can ? 'pick ' : '') + (ready && !can && S.cards[S.cur].s[c.id] === null ? 'off ' : '') + (extraCls || '') + '"' + (can ? ' data-cat="' + c.id + '"' : '') + '><td class="lab">' + c.label + '</td>';
       row += cells(function (p) {
         var v = S.cards[p].s[c.id];
         if (v !== null) return v;
@@ -256,22 +315,56 @@ var FiveDice = (function () {
 
   function renderOver() {
     var o = $('over');
-    if (!S.over || !S.showOver) { o.hidden = true; return; }
+    if (!S.over || !S.showOver) { o.hidden = true; overShown = false; return; }
     var top = Math.max.apply(null, S.results.map(function (r) { return r.score; }));
     var winners = S.results.filter(function (r) { return r.score === top; });
     if (S.n === 1) $('over-title').textContent = 'Final score: ' + top;
     else $('over-title').textContent = winners.length > 1 ? "It's a tie!" : winners[0].name + ' wins!';
+    var wasShown = overShown; overShown = true;
     $('over-scores').innerHTML = S.n === 1 ? '' : S.results.map(function (r) {
       return '<div class="' + (r.score === top ? 'win' : '') + '"><span>' + esc(r.name) + '</span><span>' + r.score + '</span></div>';
     }).join('');
     $('over-best').hidden = !S.newBest;
     $('over-stats').innerHTML = 'Best score: <b>' + stats.best + '</b><br>Games played: <b>' + stats.played + '</b>';
     o.hidden = false;
+    if (M && !wasShown) // the final scores rise in one after another, 60ms apart
+      Array.prototype.forEach.call($('over-scores').children, function (row, i) { M.enter(row, 200 + i * 60, 8); });
+  }
+
+  /* ---------- motion for the score sheet ---------- */
+  function animateCard() {
+    var card = $('card'), key = S.dice.join() + '|' + S.cur + '|' + S.rollsLeft + '|' + S.over;
+    var changed = key !== lastKey; lastKey = key;
+    if (!M || M.reduced()) { justScored = null; return; }
+    if (justScored) { // the chosen cell pulses; subtotals and totals in that column rise in, 30ms apart down the sheet
+      var js = justScored, tr = card.querySelector('tr[data-id="' + js.cat + '"]'); justScored = null;
+      if (tr) M.pulse(tr.children[1 + js.p]);
+      Array.prototype.forEach.call(card.querySelectorAll('tr.sec, tr.tot'), function (r, i) {
+        if (r.children[1 + js.p]) M.enter(r.children[1 + js.p], i * 30, 6);
+      });
+    } else if (changed) { // new dice: previews rise in, spreading from the best one
+      var prevs = Array.prototype.slice.call(card.querySelectorAll('.prev')), best = 0;
+      prevs.forEach(function (p, i) { if (+p.textContent > +prevs[best].textContent) best = i; });
+      prevs.forEach(function (p, i) { M.enter(p, M.delay(i, best, 30), 6); });
+    }
+  }
+  // One ink edge round the current player's column; it glides to the next column when the turn changes.
+  function placeEdge(still) {
+    var wrap = $('card-wrap'), clip = $('edgeclip'), e = $('edge'), th = document.querySelector('#card th.cur');
+    if (!th) { e.style.opacity = 0; edgeOn = false; return; }
+    var t = $('card').getBoundingClientRect(), r = th.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+    clip.style.left = (t.left - w.left + wrap.scrollLeft) + 'px'; clip.style.top = (t.top - w.top + wrap.scrollTop) + 'px';
+    clip.style.height = t.height + 'px'; clip.style.width = t.width + 'px';
+    if (still || !edgeOn) e.style.transition = 'none';
+    e.style.left = (r.left - t.left) + 'px'; e.style.width = r.width + 'px'; e.style.setProperty('--hh', r.height + 'px'); e.style.opacity = 1;
+    if (still || !edgeOn) { void e.offsetWidth; e.style.transition = ''; }
+    edgeOn = true;
   }
 
   function renderAll() {
     renderDice(); renderControls();
     $('card').innerHTML = cardHTML();
+    animateCard(); placeEdge(false);
     renderOver();
   }
 
@@ -338,6 +431,9 @@ var FiveDice = (function () {
   document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
   window.addEventListener('pagehide', flush);
 
+  var clip = document.createElement('div'); clip.id = 'edgeclip'; clip.innerHTML = '<div id="edge"></div>';
+  $('card-wrap').appendChild(clip);
+  window.addEventListener('resize', function () { placeEdge(true); });
   buildDice();
   var saved = load(KEY_GAME, null);
   S = valid(saved) ? saved : fresh(settings.n);

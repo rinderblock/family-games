@@ -69,7 +69,8 @@ body {
 .cell {
   position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0;
   border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); cursor: pointer; line-height: 1;
-  transition: background 260ms var(--ease);
+  outline: 2px solid transparent; outline-offset: -2px;
+  transition: background-color var(--fast) var(--ease) var(--td, 0ms), outline-color var(--fast) var(--ease), color var(--fast) var(--ease);
 }
 .cell.rt { border-right: 2px solid var(--ink); }
 .cell.bb { border-bottom: 2px solid var(--ink); }
@@ -81,7 +82,7 @@ body {
 .cell.same { background: var(--line); }
 .cell.bad { color: var(--red); }
 .cell.bad.e { font-weight: 600; }
-.cell.sel { background: var(--ground); box-shadow: none; outline: 2px solid var(--ink); outline-offset: -2px; z-index: 1; }
+.cell.sel { background: var(--ground); box-shadow: none; outline-color: var(--ink); z-index: 1; }
 .cell.sel.bad { background: var(--ground); }
 .notes { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 1px; font-size: calc(var(--g) / 9 * .26); font-weight: 500; font-family: var(--mono); color: var(--muted); }
 .notes i { font-style: normal; display: flex; align-items: center; justify-content: center; }
@@ -91,7 +92,7 @@ body {
 .tool, .key {
   font: inherit; font-weight: 500; cursor: pointer; border: 1px solid var(--line); border-radius: 10px; padding: 0;
   background: transparent; color: var(--ink); font-size: 17px;
-  transition: border-color 260ms var(--ease), background 260ms var(--ease), color 260ms var(--ease);
+  transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease), color var(--fast) var(--ease);
 }
 .tool:active, .key:active { border-color: var(--ink); }
 .tool.on { border-color: var(--ink); background: var(--ink); color: var(--ground); }
@@ -121,8 +122,8 @@ body {
 #new-list button:active { border-color: var(--ink); }
 .toggles { display: grid; gap: 6px; margin-bottom: 10px; }
 .toggle { font: inherit; font-size: 17px; display: flex; justify-content: space-between; align-items: center; min-height: 46px; padding: 0 4px 0 8px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); cursor: pointer; text-align: left; }
-.toggle i { flex: none; width: 50px; height: 28px; border-radius: 14px; background: transparent; border: 1px solid var(--edge); position: relative; transition: background 260ms var(--ease), border-color 260ms var(--ease); }
-.toggle i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--edge); transition: left 260ms var(--ease), background 260ms var(--ease); }
+.toggle i { flex: none; width: 50px; height: 28px; border-radius: 14px; background: transparent; border: 1px solid var(--edge); position: relative; transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease); }
+.toggle i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--edge); transition: left var(--fast) var(--ease), background var(--fast) var(--ease); }
 .toggle.on i { background: var(--ink); border-color: var(--ink); }
 .toggle.on i::after { left: 24px; background: var(--ground); }
 #stats-table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 15px; }

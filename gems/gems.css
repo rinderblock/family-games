@@ -41,8 +41,8 @@ body {
 #stats { grid-area: stats; display: flex; gap: 14px; }
 .land #stats { justify-content: space-between; }
 #starbar { grid-area: stars; display: flex; gap: 4px; font-style: normal; }
-#starbar i { font-style: normal; font-size: 22px; color: var(--line); transition: color 260ms var(--ease), transform 260ms var(--ease); }
-#starbar i.on { color: var(--ink); transform: scale(1.12); }
+#starbar i { font-style: normal; font-size: 22px; color: var(--line); transition: color var(--fast) var(--ease); }
+#starbar i.on { color: var(--ink); }
 .stat { display: flex; flex-direction: column; align-items: center; min-width: 74px; }
 .stat .lab { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-family: var(--mono); }
 .stat b { font-family: var(--mono); font-weight: 500; font-size: clamp(26px, 5vmin, 42px); line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -62,54 +62,47 @@ body {
 }
 #tiles, #stones, #gems, #fx { position: absolute; inset: 0; pointer-events: none; }
 .gem, .stone, .tile { position: absolute; left: 0; top: 0; width: var(--cell); height: var(--cell); }
-.gem { will-change: transform; transition: transform .15s ease; }
-.gem .gi { position: absolute; inset: 7%; transition: transform .15s, opacity .2s; }
+.gem { will-change: transform; transition: transform var(--move) var(--ease), opacity var(--fast) var(--ease); }
+.gem .gi { position: absolute; inset: 7%; transition: transform var(--move) var(--ease), opacity var(--move) var(--ease); }
 .gem svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .gem svg.ov { opacity: .92; }
 .gem.fresh { opacity: 0; }
-.gem { opacity: 1; transition-property: transform, opacity; }
-.gem.sel .gi { transform: scale(1.08); }
-.gem.sel::after { content: ""; position: absolute; inset: 3%; border: 2px solid var(--ink); border-radius: 22%; pointer-events: none; }
-.gem.clearing .gi { animation: clearpop .26s ease-in forwards; }
-@keyframes clearpop { 0% { transform: scale(1); opacity: 1; filter: brightness(1); } 35% { transform: scale(1.25); filter: brightness(1.4); } 100% { transform: scale(.1) rotate(90deg); opacity: 0; } }
-.gem.hint .gi { animation: hintpulse .9s ease-in-out infinite; }
-@keyframes hintpulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.18); filter: brightness(1.15); } }
-.gem.shake .gi { animation: shake .3s linear; }
+.gem::after { content: ""; position: absolute; inset: 3%; border: 2px solid transparent; border-radius: 22%; pointer-events: none; transition: border-color var(--fast) var(--ease); }
+.gem.sel::after { border-color: var(--ink); }
+.gem.clearing .gi { transform: scale(0); opacity: 0; }
+.gem.hint .gi { animation: hintpulse 1.4s var(--ease) infinite; }
+@keyframes hintpulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+.gem.shake .gi { animation: shake var(--move) var(--ease); }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-.gem.born .gi { animation: born .4s ease-out; }
-@keyframes born { 0% { transform: scale(.4); filter: brightness(1.4); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
-.gem.sp1 .gi, .gem.sp2 .gi, .gem.sp3 .gi { animation: glow 1.8s ease-in-out infinite; }
-.gem.sp4 .gi { animation: spin 3s linear infinite; }
-@keyframes glow { 50% { transform: scale(1.06); filter: brightness(1.12); } }
-@keyframes spin { 0% { filter: hue-rotate(0); } 100% { filter: hue-rotate(360deg); } }
+.gem.born .gi { animation: born var(--move) var(--ease); }
+@keyframes born { 0% { transform: scale(.6); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
 
 .stone { padding: 4%; }
 .stone::before { content: ""; display: block; width: 100%; height: 100%; border-radius: 22%; background: var(--mid); border: 1px solid var(--edge); }
 .stone.hp2::before { background: var(--edge); border: 2px solid var(--ink); }
 .stone.hp1::after { content: ""; position: absolute; inset: 22% 26%; border-left: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: skewX(-18deg); }
-.stone.hit { animation: shake .2s linear; }
-.stone.breaking { animation: crumble .3s ease-in forwards; }
+.stone.hit { animation: shake var(--fast) var(--ease); }
+.stone.breaking { animation: crumble var(--move) var(--ease) forwards; }
 @keyframes crumble { to { transform: scale(.2); opacity: 0; } }
 .stone.breaking { transition: none; }
 .tile { padding: 3%; }
 .tile::before { content: ""; display: block; width: 100%; height: 100%; border-radius: 18%; background: var(--ground); border: 2px dashed var(--ink); }
-.tile.lit::before { background: var(--line); transition: opacity .35s, background .2s; opacity: 0; }
+.tile.lit::before { background: var(--line); transition: opacity var(--fast) var(--ease), background var(--fast) var(--ease); opacity: 0; }
 
 /* Effects */
-.spark { position: absolute; width: calc(var(--cell) * .14); height: calc(var(--cell) * .14); margin: calc(var(--cell) * -.07) 0 0 calc(var(--cell) * -.07);
-  background: var(--ink); border-radius: 50%; animation: spark .5s ease-out forwards; }
-.spark.c0 { background: #ff8a93; } .spark.c1 { background: #8fc2ff; } .spark.c2 { background: #8ff0b4; } .spark.c3 { background: #fff29a; } .spark.c4 { background: #d8a8ff; } .spark.c5 { background: #ffc58a; }
-@keyframes spark { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
-.beam { position: absolute; background: color-mix(in srgb, var(--ink) 18%, transparent); border: 1px solid var(--ink); border-radius: 12px; animation: beam .45s ease-out forwards; }
+.ring { position: absolute; width: calc(var(--cell) * .5); height: calc(var(--cell) * .5); margin: calc(var(--cell) * -.25) 0 0 calc(var(--cell) * -.25);
+  border: 1px solid var(--ink); border-radius: 50%; animation: ring var(--move) var(--ease) forwards; }
+@keyframes ring { from { transform: scale(.4); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+.beam { position: absolute; background: color-mix(in srgb, var(--ink) 18%, transparent); border: 1px solid var(--ink); border-radius: 12px; animation: beam var(--move) var(--ease) forwards; }
 .beam.b { border-radius: 50%; animation-name: boom; } .beam.z { border-radius: 50%; animation-name: boom; }
 @keyframes beam { 0% { opacity: 0; transform: scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.04); } }
 @keyframes boom { 0% { opacity: 0; transform: scale(.3); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.1); } }
-.pop { position: absolute; transform: translate(-50%, -50%); font-weight: 600; font-family: var(--mono); font-size: calc(var(--cell) * .38); color: var(--ink); background: var(--ground); border: 1px solid var(--edge); border-radius: 999px; padding: .05em .45em; animation: popup .85s ease-out forwards; white-space: nowrap; }
+.pop { position: absolute; transform: translate(-50%, -50%); font-weight: 600; font-family: var(--mono); font-size: calc(var(--cell) * .38); color: var(--ink); background: var(--ground); border: 1px solid var(--edge); border-radius: 999px; padding: .05em .45em; animation: popup 900ms var(--ease) forwards; white-space: nowrap; }
 .pop.big { border-color: var(--ink); font-size: calc(var(--cell) * .48); }
-@keyframes popup { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -150%) scale(1.1); } }
-#toast { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(.9); background: var(--ground); color: var(--ink); border: 1px solid var(--ink); font-weight: 600;
-  font-size: calc(var(--cell) * .42); padding: .35em .9em; border-radius: 999px; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; white-space: nowrap; z-index: 3; }
-#toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+@keyframes popup { 0% { opacity: 0; transform: translate(-50%, -30%); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -150%); } }
+#toast { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); background: var(--ground); color: var(--ink); border: 1px solid var(--ink); font-weight: 600;
+  font-size: calc(var(--cell) * .42); padding: .35em .9em; border-radius: 999px; opacity: 0; transition: opacity var(--fast) var(--ease); pointer-events: none; white-space: nowrap; z-index: 3; }
+#toast.show { opacity: 1; }
 
 /* Overlays */
 .overlay { position: fixed; inset: 0; z-index: 5000; display: flex; align-items: center; justify-content: center; overflow-y: auto; padding: 12px; }
@@ -130,11 +123,11 @@ body {
 .lv .sts i { font-style: normal; } .lv .sts i.on { color: var(--ink); }
 .lv.done { background: var(--sunk); border-color: var(--ink); }
 .lv.locked { color: var(--muted); border-style: dashed; cursor: default; }
-.lv:active:not(:disabled) { transform: scale(.96); }
+.lv { transition: border-color var(--fast) var(--ease), transform var(--dur) var(--ease); }
+.lv:active:not(:disabled) { transform: scale(.96); border-color: var(--ink); }
 #end-stars { display: flex; justify-content: center; gap: 6px; margin: 6px 0 8px; }
 .bigstar { font-size: 54px; color: var(--line); display: inline-block; }
-.bigstar.on { color: var(--ink); animation: starin .5s ease-out backwards; }
-@keyframes starin { 0% { transform: scale(0) rotate(-60deg); } 70% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.bigstar.on { color: var(--ink); animation: hl-in var(--dur) var(--ease) backwards; }
 
 @media (max-width: 480px) {
   .btn { padding: 0 10px; font-size: 14px; }
@@ -142,5 +135,5 @@ body {
   .stat { min-width: 60px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gem.hint .gi, .gem.sp1 .gi, .gem.sp2 .gi, .gem.sp3 .gi, .gem.sp4 .gi { animation: none; }
+  .gem.hint .gi { animation: none; }
 }

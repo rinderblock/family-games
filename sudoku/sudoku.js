@@ -73,11 +73,47 @@
     }
   }
 
-  function render() {
+  /* ---------- motion helpers (presentation only) ---------- */
+  function M() { return typeof Motion !== 'undefined'; }
+  function fade(el) {
+    if (el && M() && !Motion.reduced() && el.animate) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: Motion.EASE });
+  }
+  /* one background sweep (line -> clear) over els, staggered by distance from originEl; returns the longest delay */
+  function sweep(els, originEl, step) {
+    var max = 0;
+    if (!M() || Motion.reduced()) return 0;
+    var col = getComputedStyle(document.documentElement).getPropertyValue('--line').trim() || '#e0e0e4';
+    Motion.ripple(els, originEl, step, function (el, d) {
+      if (d > max) max = d;
+      el.animate([{ backgroundColor: col }, { backgroundColor: 'rgba(0,0,0,0)' }], { duration: Motion.DUR, easing: Motion.EASE, delay: d, fill: 'backwards' });
+    });
+    return max;
+  }
+  function unitCells(c) {
+    var R = [], C = [], B = [], k;
+    for (k = 0; k < 81; k++) {
+      if (ROW[k] === ROW[c]) R.push(cells[k]);
+      if (COL[k] === COL[c]) C.push(cells[k]);
+      if (BOX[k] === BOX[c]) B.push(cells[k]);
+    }
+    return [R, C, B];
+  }
+  function doneUnits(c) {
+    return unitCells(c).map(function (u) { return u.every(function (el) { var k = +el.dataset.c; return val(k) === sol(k); }); });
+  }
+
+  function render(opt) {
     if (!S) return;
-    var sel = S.sel, selV = sel >= 0 ? val(sel) : 0, counts = zeros(10), c, i;
+    opt = opt || {};
+    var sel = S.sel, selV = sel >= 0 ? val(sel) : 0, counts = zeros(10), c, i, rd = null;
+    if (opt.rip && sel >= 0 && M()) {
+      rd = [];
+      Motion.ripple(cells, cells[sel], 25, function (el, d) { rd.push(Math.min(d, 250)); });
+    }
     for (c = 0; c < 81; c++) {
       var el = cells[c], g = given(c), v = val(c), cls = 'cell';
+      if (rd) { el.style.setProperty('--td', rd[c] + 'ms'); el._td = 1; }
+      else if (el._td) { el.style.removeProperty('--td'); el._td = 0; }
       if (COL[c] === 2 || COL[c] === 5) cls += ' rt';
       if (ROW[c] === 2 || ROW[c] === 5) cls += ' bb';
       if (COL[c] === 8) cls += ' c8';
@@ -92,12 +128,15 @@
       var hl = settings.same ? selV : 0, sig = v ? 'v' + v : 'n' + S.n[c] + '/' + (S.n[c] ? hl : 0);
       if (el._sig !== sig) {
         el._sig = sig;
-        if (v) el.textContent = v;
-        else if (!S.n[c]) el.textContent = '';
+        if (v) {
+          el.innerHTML = '<span class="dg">' + v + '</span>';
+          if (opt.rise && opt.rise.indexOf(c) >= 0 && M()) Motion.enter(el.firstChild, 0, 8);
+        } else if (!S.n[c]) el.textContent = '';
         else {
           var h = '<div class="notes">';
           for (i = 1; i <= 9; i++) h += (S.n[c] & (1 << (i - 1))) ? '<i' + (hl === i ? ' class="hl"' : '') + '>' + i + '</i>' : '<i></i>';
           el.innerHTML = h + '</div>';
+          if (opt.notes === c) fade(el.firstChild);
         }
       }
     }
@@ -120,9 +159,16 @@
       touch: function (c) { if (!seen[c]) { seen[c] = 1; step.push([c, S.v[c], S.n[c]]); } }
     };
   }
-  function checkWin() {
-    for (var c = 0; c < 81; c++) if (val(c) !== sol(c)) return;
-    win();
+  /* after a digit lands: win, or a pulse round any row/column/box it just completed */
+  function checkWin(c, before) {
+    for (var k = 0; k < 81; k++) if (val(k) !== sol(k)) {
+      if (c != null && before && M()) {
+        var after = doneUnits(c), us = unitCells(c);
+        for (var u = 0; u < 3; u++) if (after[u] && !before[u]) sweep(us[u], cells[c], 30);
+      }
+      return;
+    }
+    win(c);
   }
   function setDigit(c, d) {
     var ed = editor(), bit = 1 << (d - 1), i;
@@ -132,18 +178,23 @@
   }
   function inputDigit(d) {
     if (!S || S.over || busy) return;
-    var c = S.sel;
+    var c = S.sel, opt = {}, before = null, bad = false;
     if (c < 0 || given(c)) return;
     if (S.nm) {
       if (S.v[c]) return;
       var ed = editor(); ed.touch(c); S.n[c] ^= 1 << (d - 1); S.undo.push(ed.step);
+      opt.notes = c;
     } else if (S.v[c] === d) {
       var ed2 = editor(); ed2.touch(c); S.v[c] = 0; S.undo.push(ed2.step);
     } else {
+      before = doneUnits(c);
       setDigit(c, d);
-      if (d !== sol(c)) { S.mist++; stats.mistakes = (stats.mistakes || 0) + 1; saveStats(); }
+      opt.rise = [c];
+      if (d !== sol(c)) { S.mist++; stats.mistakes = (stats.mistakes || 0) + 1; saveStats(); bad = settings.mist; }
     }
-    save(); render(); checkWin();
+    save(); render(opt);
+    if (bad && M()) Motion.nope(cells[c]);
+    checkWin(c, before);
   }
   function erase() {
     if (!S || S.over || busy) return;
@@ -174,11 +225,14 @@
       if (pick < 0) pick = singles[Math.floor(Math.random() * singles.length)].cell;
     } else pick = wrong.indexOf(S.sel) >= 0 ? S.sel : wrong[Math.floor(Math.random() * wrong.length)];
     S.sel = pick;
+    var before = doneUnits(pick);
     setDigit(pick, sol(pick));
     S.hints++; stats.hints++; saveStats();
-    save(); render(); checkWin();
+    save(); render({ rise: [pick] });
+    if (M()) Motion.draw(cells[pick], { radius: 0 });
+    checkWin(pick, before);
   }
-  function select(c) { if (!S || busy) return; S.sel = c; render(); }
+  function select(c) { if (!S || busy) return; S.sel = c; render({ rip: true }); }
   function toggleNotes() { if (!S) return; S.nm = !S.nm; save(); render(); }
 
   function restart() {
@@ -187,7 +241,7 @@
   }
 
   /* ---------- win ---------- */
-  function win() {
+  function win(c) {
     accrue(); last = 0; S.over = true;
     var i = S.lv - 1, t = S.t;
     stats.solved[i]++;
@@ -198,7 +252,9 @@
     $('over-info').textContent = E.LEVELS[i] + (S.daily ? ' daily' : '') + ' - ' + fmt(t);
     $('over-best').hidden = !S.newBest;
     $('over-stats').innerHTML = 'Mistakes: ' + S.mist + ' &middot; Hints: ' + S.hints + '<br>Best ' + E.LEVELS[i] + ' time: ' + fmt(stats.best[i]);
-    showOv('over');
+    var s = S, wait = c != null && M() ? sweep(cells, cells[c], 30) + 250 : 0;
+    if (!wait) showOv('over');
+    else setTimeout(function () { if (S === s && S.over && !anyOverlay()) showOv('over'); }, wait);
   }
 
   /* ---------- overlays ---------- */
@@ -232,6 +288,7 @@
       if (!r) { setTimeout(step, 0); return; }
       busy = false; S = fresh(r, daily); S.lv = daily ? 2 : level;
       hideOv('ov-busy'); save(); render(); syncClock();
+      if (M()) Motion.ripple(cells.filter(function (el) { return given(+el.dataset.c); }), cells[40], 25, function (el, d) { Motion.enter(el.firstChild, d, 8); });
     }
     setTimeout(step, 50);
   }

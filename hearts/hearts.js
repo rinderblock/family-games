@@ -220,7 +220,9 @@ var HeartsCore = (function () {
   if (typeof document === 'undefined') return; // headless tests load only HeartsCore
   var H = HeartsCore, C = Cards;
   var KEY_GAME = 'fg-hearts-game-v1', KEY_SET = 'fg-hearts-settings-v1', KEY_STATS = 'fg-hearts-stats-v1';
-  var AI_DELAY = 500, TRICK_PAUSE = 1000, SWEEP_MS = 420;
+  var AI_DELAY = 500, TRICK_PAUSE = 1000, SWEEP_MS = 540; // sweep: 420ms travel + up to 120ms stagger
+  var M = typeof Motion !== 'undefined' ? Motion : null;
+  var dealt = false, flyFrom = null, justPassed = false; // one-shot hints for the next render
   var DEFAULT_NAMES = ['West', 'North', 'East'];
   var $ = function (id) { return document.getElementById(id); };
 
@@ -257,7 +259,7 @@ var HeartsCore = (function () {
   // ---------- game control ----------
   function startNew() {
     S = H.newGame(settings.endScore);
-    justPlayed = -1; sweeping = false;
+    justPlayed = -1; sweeping = false; dealt = true;
     save(); step();
   }
   function afterResolve() {
@@ -277,21 +279,39 @@ var HeartsCore = (function () {
   function aiMove() {
     timer = null;
     var p = S.turn;
-    H.playCard(S, p, H.aiPlay(S, p));
+    var card = H.aiPlay(S, p), seatBack = $('seat' + p).querySelector('.back');
+    flyFrom = { id: card, rect: seatBack.getBoundingClientRect() };
+    H.playCard(S, p, card);
     justPlayed = p; save(); step();
   }
   function sweep() {
     var w = S.trick[C.trickWinner(S.trick)].p;
     sweeping = true;
     var cards = $('trick').querySelectorAll('.card');
-    for (var i = 0; i < cards.length; i++) cards[i].classList.add('sweep' + w);
+    sweepTo(cards, w);
     $('msg').textContent = pname(w) + (w === 0 ? ' take the trick' : ' takes the trick');
     timer = setTimeout(function () {
       timer = null; sweeping = false;
       H.resolveTrick(S); afterResolve(); save(); step();
     }, SWEEP_MS);
   }
+  // The four trick cards glide to the winner's seat, nearest first (40ms apart), fading out at the end.
+  function sweepTo(cards, w) {
+    var dest = (w === 0 ? $('hand') : $('seat' + w)).getBoundingClientRect(), tx = dest.left + dest.width / 2, ty = dest.top + dest.height / 2;
+    var list = Array.prototype.map.call(cards, function (el) {
+      var r = el.getBoundingClientRect(), dx = tx - (r.left + r.width / 2), dy = ty - (r.top + r.height / 2);
+      return { el: el, dx: dx, dy: dy, d: Math.hypot(dx, dy) };
+    }).sort(function (a, b) { return a.d - b.d; });
+    list.forEach(function (o, n) {
+      var d = M && !M.reduced() ? M.delay(n, 0, 40) : 0;
+      o.el.style.transitionDelay = d + 'ms, ' + (d + 200) + 'ms';
+      o.el.style.transform = 'translate(' + o.dx + 'px,' + o.dy + 'px)';
+      o.el.style.opacity = 0;
+    });
+  }
   function humanPlay(id) {
+    var src = handEl.querySelector('.card[data-id="' + id + '"]');
+    if (src) flyFrom = { id: id, rect: src.getBoundingClientRect() };
     H.playCard(S, 0, id);
     justPlayed = 0; save(); step();
   }
@@ -302,16 +322,42 @@ var HeartsCore = (function () {
     if (S.phase === 'pass') {
       var i = S.passSel.indexOf(id);
       if (i >= 0) S.passSel.splice(i, 1); else if (S.passSel.length < 3) S.passSel.push(id);
-      save(); render();
+      el.classList.toggle('sel', S.passSel.indexOf(id) >= 0); // toggled in place so the lift transitions
+      save(); renderMsg();
     } else if (S.phase === 'play' && S.turn === 0 && S.trick.length < 4 && !sweeping) {
       if (H.legalPlays(S, 0).indexOf(id) >= 0) humanPlay(id);
-      else { el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); }
+      else if (M) M.nope(el);
     }
   }
   function doPass() {
     if (!S || S.phase !== 'pass' || S.passSel.length !== 3) return;
+    var recv = H.PASS_OFFSET[S.passDir], seat = $('seat' + recv).getBoundingClientRect();
+    var out = S.passSel.map(function (id) { return { id: id, rect: handEl.querySelector('.card[data-id="' + id + '"]').getBoundingClientRect() }; });
     H.applyPass(S, S.passSel);
+    justPassed = true;
     save(); step();
+    flyOut(out, seat);
+  }
+
+  // Passed cards glide out toward the receiving seat on copies of themselves, then disappear.
+  function flyOut(out, seat) {
+    if (!M || M.reduced()) return;
+    out.forEach(function (o, n) {
+      var el = C.el(o.id);
+      el.style.cssText = 'position:fixed;z-index:4000;pointer-events:none;margin:0;left:' + o.rect.left + 'px;top:' + o.rect.top + 'px;width:' + o.rect.width + 'px;height:' + o.rect.height + 'px';
+      document.body.appendChild(el);
+      var dx = seat.left + seat.width / 2 - (o.rect.left + o.rect.width / 2), dy = seat.top + seat.height / 2 - (o.rect.top + o.rect.height / 2);
+      var a = el.animate([{ translate: '0px 0px', opacity: 1 }, { translate: dx + 'px ' + dy + 'px', opacity: 0 }],
+        { duration: M.MOVE + 80, delay: n * 40, easing: M.EASE, fill: 'both' });
+      a.onfinish = function () { el.remove(); };
+    });
+  }
+  // A card that was just played flies from where it was (hand card or seat) to its place in the trick.
+  function flyIn(el, from) {
+    if (!M || M.reduced() || !el.animate) return;
+    var r = el.getBoundingClientRect(), f = from.rect;
+    var dx = f.left + f.width / 2 - (r.left + r.width / 2), dy = f.top + f.height / 2 - (r.top + r.height / 2);
+    el.animate([{ translate: dx + 'px ' + dy + 'px' }, { translate: '0px 0px' }], { duration: M.MOVE, easing: M.EASE, fill: 'backwards' });
   }
 
   // ---------- rendering ----------
@@ -325,6 +371,8 @@ var HeartsCore = (function () {
     for (var i = 0; i < n; i++) { kids[i].style.left = (off + i * step_) + 'px'; kids[i].style.zIndex = i + 1; }
   }
   function renderHand() {
+    var key = function (el) { return el.dataset.id; };
+    var before = M ? M.snap(handEl.children, key) : null;
     handEl.textContent = '';
     var myTurn = S.phase === 'play' && S.turn === 0 && S.trick.length < 4 && !sweeping;
     var legal = myTurn ? H.legalPlays(S, 0) : null;
@@ -337,6 +385,14 @@ var HeartsCore = (function () {
       handEl.appendChild(el);
     });
     layoutHand();
+    if (!M) { dealt = justPassed = false; return; }
+    var kids = Array.prototype.slice.call(handEl.children), mid = (kids.length - 1) / 2;
+    if (dealt) kids.forEach(function (el, i) { M.enter(el, M.delay(i, mid, 40)); }); // new hand: rise in from the middle card outward
+    else {
+      M.glide(kids, before, key); // the remaining cards slide to close the gap
+      if (justPassed) kids.filter(function (el) { return el.classList.contains('recv'); }).forEach(function (el, n) { M.enter(el, 200 + n * 60); });
+    }
+    dealt = justPassed = false;
   }
   function renderTrick() {
     var box = $('trick');
@@ -344,10 +400,11 @@ var HeartsCore = (function () {
     S.trick.forEach(function (t, i) {
       var el = C.el(t.c);
       el.classList.add('tc', 'pos' + t.p);
-      if (justPlayed >= 0 && i === S.trick.length - 1 && t.p === justPlayed) el.classList.add('enter');
       el.style.zIndex = i + 1;
       box.appendChild(el);
+      if (flyFrom && flyFrom.id === t.c) flyIn(el, flyFrom);
     });
+    flyFrom = null;
     justPlayed = -1;
   }
   function renderSeats() {
@@ -448,7 +505,7 @@ var HeartsCore = (function () {
   $('btn-confirm-new').addEventListener('click', function () { $('confirm').hidden = true; startNew(); });
   $('btn-next').addEventListener('click', function () {
     if (S.phase !== 'handover') return;
-    H.nextHand(S); save(); step();
+    dealt = true; H.nextHand(S); save(); step();
   });
   $('btn-again').addEventListener('click', startNew);
   $('btn-pass').addEventListener('click', doPass);
@@ -462,7 +519,7 @@ var HeartsCore = (function () {
   // ---------- boot ----------
   var saved = load(KEY_GAME, null);
   if (validState(saved)) { S = saved; S.endScore = settings.endScore; if (!Array.isArray(S.passSel)) S.passSel = []; if (!Array.isArray(S.received)) S.received = []; }
-  else S = H.newGame(settings.endScore);
+  else { S = H.newGame(settings.endScore); dealt = true; }
   save();
   step();
 })();

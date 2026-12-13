@@ -24,13 +24,13 @@ body {
   flex: none; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; padding: 5px calc(8px + env(safe-area-inset-right)) 5px calc(8px + env(safe-area-inset-left));
   background: var(--ground); border-bottom: 1px solid var(--line);
 }
-.chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--ground); font-size: 15px; transition: border-color 260ms var(--ease); }
+.chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--ground); font-size: 15px; outline: 1px solid transparent; transition: border-color var(--fast) var(--ease), outline-color var(--fast) var(--ease); }
 .chip b { font-weight: 600; }
 .chip .tot { font-family: var(--mono); font-weight: 600; font-size: 1.15em; font-variant-numeric: tabular-nums; }
 .chip small { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 0; }
 .chip small:empty { display: none; }
 .chip.to { opacity: .7; }
-.chip.turn { border-color: var(--ink); outline: 1px solid var(--ink); }
+.chip.turn { border-color: var(--ink); outline-color: var(--ink); }
 .chip.turn small { color: var(--ink); }
 
 /* Layout: board on top (portrait) or on the left (landscape) */
@@ -40,13 +40,11 @@ body {
 }
 #boardwrap { flex: none; display: flex; justify-content: center; }
 #board { width: 100%; max-width: 640px; height: auto; max-height: 23vh; display: block; }
-#board .peg { transition: transform .55s ease-in-out; }
-#board.nt .peg { transition: none; }
 #felt { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
-#opp { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 10px; border-radius: var(--radius); border: 1px solid var(--line); align-self: center; width: min(100%, 420px); transition: border-color 260ms var(--ease); }
+#opp { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 10px; border-radius: var(--radius); border: 1px solid var(--line); align-self: center; width: min(100%, 420px); outline: 1px solid transparent; transition: border-color var(--fast) var(--ease), outline-color var(--fast) var(--ease); }
 #opp .nm { font-weight: 600; font-size: 14px; }
-#opp.turn { border-color: var(--ink); outline: 1px solid var(--ink); }
+#opp.turn { border-color: var(--ink); outline-color: var(--ink); }
 #oppcards { position: relative; width: 100%; height: calc(var(--tw) * .62 * 1.4); --cw: calc(var(--tw) * .62); }
 #oppcards .card { position: absolute; top: 0; }
 
@@ -55,9 +53,9 @@ body {
 .stack .lbl { font-family: var(--mono); font-size: 13px; color: var(--muted); text-align: center; }
 .stk { position: relative; width: var(--tw); height: calc(var(--tw) * 1.4 + 8px); --cw: var(--tw); }
 .stk .sc { position: absolute; left: 0; top: 6px; }
-.stk.tap { cursor: pointer; animation: pulse 1.2s infinite; }
+.stk.tap { cursor: pointer; animation: pulse 2.4s var(--ease) infinite; }
 .stk.tap .sc { border-color: var(--ink); outline: 2px solid var(--ink); }
-@keyframes pulse { 50% { opacity: .55; } }
+@keyframes pulse { 50% { opacity: .65; } }
 #pilebox { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
 #count {
   font-size: clamp(34px, min(8vw, 7vh), 60px); font-family: var(--mono); font-weight: 600; line-height: 1; min-height: 1em;
@@ -66,12 +64,8 @@ body {
 #count:not(:empty)::before { content: 'Count'; display: block; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: center; }
 #count.c15 { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 #pile { position: relative; width: 100%; height: calc(var(--tw) * 1.4); --cw: var(--tw); }
-.tc { position: absolute; top: 0; transition: opacity .3s; }
+.tc { position: absolute; top: 0; transition: opacity var(--fast) var(--ease); }
 .tc.fade { opacity: 0; }
-.tc.enter0 { animation: fly0 .28s ease-out; }
-.tc.enter1 { animation: fly1 .28s ease-out; }
-@keyframes fly0 { from { transform: translateY(220%); opacity: .4; } to { transform: none; opacity: 1; } }
-@keyframes fly1 { from { transform: translateY(-220%); opacity: .4; } to { transform: none; opacity: 1; } }
 .tc.cut0 { left: calc(50% - var(--tw) * 1.1); } .tc.cut1 { left: calc(50% + var(--tw) * .1); }
 .cutlbl { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: 11px; color: var(--ink); font-weight: 600; }
 
@@ -82,13 +76,9 @@ body {
 
 /* Hand */
 #hand { flex: none; position: relative; height: calc(var(--cw) * 1.4 + var(--cw) * .32); }
-#hand .card.hc { position: absolute; top: calc(var(--cw) * .32); cursor: pointer; transition: transform .15s ease, opacity .15s; }
-#hand .card.sel { transform: translateY(calc(var(--cw) * -.3)); border-color: var(--ink); outline: 2px solid var(--ink); }
+#hand .card.hc { position: absolute; top: calc(var(--cw) * .32); cursor: pointer; outline: 2px solid transparent; transition: transform var(--dur) var(--ease), opacity var(--fast) var(--ease), border-color var(--fast) var(--ease), outline-color var(--fast) var(--ease); }
+#hand .card.sel { transform: translateY(calc(var(--cw) * -.3)); border-color: var(--ink); outline-color: var(--ink); }
 #hand .card.dim { opacity: .4; }
-#hand .card.dealt { animation: dealin .35s ease-out; }
-@keyframes dealin { from { transform: translateY(60%); opacity: 0; } to { transform: none; opacity: 1; } }
-.card.nope { animation: nope .3s; }
-@keyframes nope { 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
 
 /* Overlays */
 .overlay { position: fixed; inset: 0; z-index: 5000; display: flex; align-items: center; justify-content: center; }
@@ -103,7 +93,7 @@ body {
 .actions { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
 .seg-label { font-family: var(--mono); font-size: 13px; color: var(--muted); margin: 10px 0 6px; text-align: left; }
 .seg { display: flex; gap: 8px; }
-.seg button { flex: 1; font: inherit; font-size: 16px; font-weight: 600; min-height: 40px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--ink); cursor: pointer; transition: border-color 260ms var(--ease), background 260ms var(--ease), color 260ms var(--ease); }
+.seg button { flex: 1; font: inherit; font-size: 16px; font-weight: 600; min-height: 40px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--ink); cursor: pointer; transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease), color var(--fast) var(--ease); }
 .seg button.on { border-color: var(--ink); background: var(--ink); color: var(--ground); }
 table.score { width: 100%; border-collapse: collapse; font-size: 17px; }
 table.score th { font-family: var(--mono); font-size: 13px; color: var(--muted); font-weight: 600; padding: 4px 6px; text-align: right; }

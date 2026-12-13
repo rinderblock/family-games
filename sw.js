@@ -1,5 +1,5 @@
 // Service worker: precache everything, serve cache-first. Bump VERSION on any change.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = 'family-games-' + VERSION;
 const FILES = [
   './',
@@ -14,6 +14,7 @@ const FILES = [
   'common/cards.js',
   'common/hairline-kernel.js',
   'common/hairline.css',
+  'common/motion.js',
   'cribbage/cribbage.css',
   'cribbage/cribbage.js',
   'cribbage/',
@@ -62,7 +63,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {

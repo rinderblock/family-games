@@ -270,6 +270,16 @@ var CribCore = (function () {
   var stats = Object.assign({ played: 0, won: 0, skunks: 0, skunked: 0 }, load(KEY_STATS, {}));
   var S = null, timer = null, dealAnim = false, justPlayed = -1, fading = false, holding = false, holdTimer = null;
   var pname = function (p) { return p === 0 ? 'You' : 'Computer'; };
+  var M = typeof Motion !== 'undefined' ? Motion : null;
+  var handBefore = null, handKey = '', lastCount = null, cutAnim = false, discardFly = null, showKey = '';
+  function idKey(el) { return el.dataset ? el.dataset.id : null; }
+  // slide an element in from the centre of another element's box (a hand, the opponent's cards)
+  function flyFrom(el, rect, delay) {
+    if (!M || M.reduced() || !rect || !el.animate) return;
+    var r = el.getBoundingClientRect();
+    el.animate([{ translate: (rect.left + rect.width / 2 - r.left - r.width / 2) + 'px ' + (rect.top + rect.height / 2 - r.top - r.height / 2) + 'px', opacity: .4 }, { translate: '0px 0px', opacity: 1 }],
+      { duration: M.MOVE, easing: M.EASE, delay: delay || 0, fill: 'backwards' });
+  }
 
   // ---------- persistence ----------
   function validState(s) {
@@ -330,13 +340,16 @@ var CribCore = (function () {
   }
   function doDiscard() {
     if (S.phase !== 'discard' || !S.selected || S.selected.length !== 2) return;
+    var chosen = [];
+    $('hand').querySelectorAll('.card').forEach(function (el) { if (S.selected.indexOf(+el.dataset.id) >= 0) chosen.push(el.getBoundingClientRect()); });
+    discardFly = { from: S.crib.length, mine: chosen, opp: $('oppcards').getBoundingClientRect() };
     H.discard(S, 0, S.selected.slice()); S.selected = [];
     afterAction();
   }
   function doCut() {
     timer = null;
     if (S.phase !== 'cutstarter') return;
-    H.cutStarter(S); justPlayed = -2; afterAction();
+    H.cutStarter(S); justPlayed = -2; cutAnim = true; afterAction();
   }
   function aiMove() {
     timer = null;
@@ -368,7 +381,7 @@ var CribCore = (function () {
       save(); render();
     } else if (S.phase === 'play' && S.play.turn === 0 && !S.play.clear && !fading) {
       if (H.legalPlays(S, 0).indexOf(id) >= 0) humanPlay(id);
-      else { el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); }
+      else if (M) M.nope(el);
     }
   }
   function onAction() {
@@ -441,9 +454,26 @@ var CribCore = (function () {
     }
     boardInit = false;
   }
-  function setPeg(el, lane, pos) {
+  function setPeg(el, lane, pos, from) {
     var p = holeXY(lane, pos);
-    el.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)';
+    if (el._stop) { el._stop(); el._stop = null; }
+    if (!M || M.reduced() || from == null || from === pos) { el.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)'; return; }
+    // travel hole by hole along the track on the shared ease curve; the leaping peg rises a little so it reads as passing over
+    var t = 0, DUR = M.DUR / 1000, circ = el.firstChild;
+    if (circ.animate) circ.animate([{ scale: 1 }, { scale: 1.6 }, { scale: 1 }], { duration: M.DUR, easing: M.EASE });
+    el._stop = M.loop(function (dt) {
+      t = Math.min(1, t + dt / DUR);
+      var f = from + (pos - from) * bezier(t), lo = Math.floor(f), a = holeXY(lane, lo), b = holeXY(lane, lo + 1), k = f - lo;
+      if (t >= 1) { a = p; b = p; }
+      el.style.transform = 'translate(' + (a.x + (b.x - a.x) * k) + 'px,' + (a.y + (b.y - a.y) * k) + 'px)';
+      if (t >= 1) { el._stop = null; return false; }
+    });
+  }
+  // cubic-bezier(.32,.72,0,1) solved for y at progress x
+  function bezier(x) {
+    var lo = 0, hi = 1, s = x, i;
+    for (i = 0; i < 24; i++) { s = (lo + hi) / 2; var sx = 3 * (1 - s) * (1 - s) * s * .32 + s * s * s; if (sx < x) lo = s; else hi = s; }
+    return 3 * (1 - s) * (1 - s) * s * .72 + 3 * (1 - s) * s * s + s * s * s;
   }
   function renderBoard() {
     if (!pegEls[0]) buildBoard();
@@ -457,7 +487,7 @@ var CribCore = (function () {
       if (pp[0] < 0 || ia < 0) { pp[0] = want[0]; pp[1] = want[1]; setPeg(els[0], lane, pp[0]); setPeg(els[1], lane, pp[1]); }
       else {
         var ib = 1 - ia;
-        if (pp[ib] !== want[1]) { pp[ib] = want[1]; setPeg(els[ib], lane, pp[ib]); }
+        if (pp[ib] !== want[1]) { var was = pp[ib]; pp[ib] = want[1]; setPeg(els[ib], lane, pp[ib], first ? null : was); }
       }
       // keep the front peg on top
       var fi = pp[0] === want[1] && pp[1] !== want[1] ? 0 : (pp[1] === want[1] ? 1 : 0);
@@ -487,8 +517,20 @@ var CribCore = (function () {
     cribBox.textContent = ''; st.textContent = ''; pile.textContent = '';
     $('cribname').textContent = S.phase === 'cut' ? 'Crib' : (S.dealer === 0 ? 'Your crib' : "Computer's crib");
     if (S.phase !== 'cut') cribBox.appendChild(stackHtml(S.crib.length));
-    if (S.starter >= 0) { var sc = C.el(S.starter); sc.classList.add('sc'); st.appendChild(sc); }
+    if (discardFly) { // the cards just sent: mine from the hand, then the computer's from its cards
+      var df = discardFly; discardFly = null;
+      Array.prototype.forEach.call(cribBox.querySelectorAll('.sc'), function (el, i) {
+        if (i < df.from) return;
+        var k = i - df.from;
+        flyFrom(el, k < df.mine.length ? df.mine[k] : df.opp, k * 40);
+      });
+    }
+    if (S.starter >= 0) {
+      var sc = C.el(S.starter); sc.classList.add('sc'); st.appendChild(sc);
+      if (cutAnim && M) M.enter(sc, 0, 16);
+    }
     else if (S.phase === 'cutstarter' || S.phase === 'discard') { var d = C.el(0, { down: true }); d.classList.add('sc'); st.appendChild(d); }
+    cutAnim = false;
     st.classList.toggle('tap', S.phase === 'cutstarter' && cutter() === 0);
     if (S.phase === 'cut') {
       count.textContent = '';
@@ -501,13 +543,22 @@ var CribCore = (function () {
       var P = S.play;
       count.textContent = P.count;
       count.classList.toggle('c15', P.count === 15 || P.count === 31);
+      if (M && lastCount !== null && lastCount !== P.count) {
+        M.enter(count, 0, 8);
+        if (P.count === 15 || P.count === 31) M.pulse(count);
+      }
+      lastCount = P.count;
       P.pile.forEach(function (id, i) {
         var el = C.el(id); el.classList.add('tc');
-        if (justPlayed >= 0 && i === P.pile.length - 1) el.classList.add('enter' + justPlayed);
         pile.appendChild(el);
+        if (M && justPlayed >= 0 && i === P.pile.length - 1) {
+          layoutRow(pile, 0.5);
+          if (justPlayed === 0) M.glide([el], handBefore, idKey, { dur: M.MOVE });
+          else flyFrom(el, $('oppcards').getBoundingClientRect(), 0);
+        }
       });
       if (justPlayed >= 0) justPlayed = -1;
-    } else count.textContent = '';
+    } else { count.textContent = ''; lastCount = null; }
   }
   function renderOpp() {
     var box = $('oppcards'), n = S.hands[1].length;
@@ -516,16 +567,27 @@ var CribCore = (function () {
     $('opp').classList.toggle('turn', S.phase === 'play' && !S.play.clear && S.play.turn === 1);
   }
   function renderHand() {
-    var box = $('hand'); box.textContent = '';
+    var box = $('hand');
     var legal = (S.phase === 'play' && S.play.turn === 0 && !S.play.clear && !fading) ? H.legalPlays(S, 0) : null;
-    var hand = S.hands[0];
-    hand.forEach(function (id) {
-      var el = C.el(id); el.classList.add('hc');
-      if (S.phase === 'discard' && !S.discarded[0] && S.selected && S.selected.indexOf(id) >= 0) el.classList.add('sel');
-      if (legal && legal.indexOf(id) < 0) el.classList.add('dim');
-      if (dealAnim) el.classList.add('dealt');
-      box.appendChild(el);
+    var hand = S.hands[0], old = {}, key = hand.join(',');
+    Array.prototype.forEach.call(box.children, function (el) { old[el.dataset.id] = el; });
+    var before = M && key !== handKey ? M.snap(box.children, idKey) : null;
+    var keep = {};
+    hand.forEach(function (id, k) {
+      var el = old[id] || C.el(id); keep[id] = 1;
+      el.classList.add('hc');
+      el.classList.toggle('sel', S.phase === 'discard' && !S.discarded[0] && !!S.selected && S.selected.indexOf(id) >= 0);
+      el.classList.toggle('dim', !!legal && legal.indexOf(id) < 0);
+      if (box.children[k] !== el) box.insertBefore(el, box.children[k] || null);
     });
+    Object.keys(old).forEach(function (id) { if (!keep[id] && old[id].parentNode === box) box.removeChild(old[id]); });
+    layoutRow(box, 0.7);
+    if (M && before && !dealAnim) M.glide(box.children, before, idKey);
+    handKey = key;
+    if (dealAnim && M) { // once per deal: the hand rises in from the middle outward
+      var mid = (hand.length - 1) / 2;
+      Array.prototype.forEach.call(box.children, function (el, k) { M.enter(el, Math.round(Math.abs(k - mid) * 40), 18); });
+    }
     dealAnim = false;
   }
   function renderMsg() {
@@ -558,7 +620,7 @@ var CribCore = (function () {
   }
   function renderShow() {
     var ov = $('show');
-    if (S.phase !== 'show' || holding) { ov.hidden = true; return; }
+    if (S.phase !== 'show' || holding) { ov.hidden = true; showKey = ''; return; }
     var info = H.showInfo(S), res = info.res, who = info.owner;
     ov.hidden = false;
     $('sh-title').textContent = info.isCrib ? (who === 0 ? 'Your crib' : "Computer's crib") : (who === 0 ? 'Your hand' : "Computer's hand");
@@ -588,6 +650,12 @@ var CribCore = (function () {
     if (settings.countOwn && who === 0) note = S.show.claimed === res.total ? 'You counted ' + S.show.claimed + ' - exactly right!' : 'You counted ' + S.show.claimed + '. The correct score is ' + res.total + ', and that is what you get.';
     $('sh-note').textContent = note;
     $('btn-showok').hidden = false;
+    var sk = S.handNo + ':' + info.stage;
+    if (M && sk !== showKey) { // the hand, then each score line, rise in one after another
+      var bits = Array.prototype.slice.call($('sh-cards').children).concat(Array.prototype.slice.call($('sh-list').children));
+      bits.forEach(function (el, i) { M.enter(el, i * 60, 10); });
+    }
+    showKey = sk;
     $('btn-showok').textContent = info.stage < 2 ? 'Continue' : 'Next hand';
   }
   function renderGameover() {
@@ -605,6 +673,7 @@ var CribCore = (function () {
   function renderOverlays() { if (S) { renderShow(); renderGameover(); } }
   function render() {
     if (!S) return;
+    handBefore = M ? M.snap($('hand').children, idKey) : null;
     renderScorebar(); renderBoard(); renderOpp(); renderMid(); renderHand(); renderMsg(); renderOverlays();
     layoutAll();
   }
