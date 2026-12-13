@@ -14,7 +14,10 @@
   --mid:    #c3c3c9;   /* ordinary strokes */
   --line:   #e0e0e4;   /* dim strokes, dividers, button borders */
   --red:    #c8102e;   /* red suits and mistakes only */
-  --ease:   cubic-bezier(.32, .72, 0, 1);
+  --ease:   cubic-bezier(.32, .72, 0, 1);  /* the one curve: long ease-out */
+  --dur:    700ms;   /* discrete changes: a lift, a panel, a choice */
+  --move:   420ms;   /* things in play travelling: cards, dice, gems */
+  --fast:   260ms;   /* stroke colour changes */
   --radius: 14px;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sans: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", sans-serif;
@@ -36,9 +39,10 @@ body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
   color: var(--ink); text-decoration: none; cursor: pointer;
   min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   border: 1px solid var(--line); border-radius: 10px; background: transparent;
-  transition: border-color 260ms var(--ease), background 260ms var(--ease), color 260ms var(--ease);
+  transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease), color var(--fast) var(--ease),
+              transform var(--dur) var(--ease), opacity var(--fast) var(--ease);
 }
-.btn:active { border-color: var(--ink); }
+.btn:active { border-color: var(--ink); transform: scale(.97); transition-duration: 80ms; }
 .btn:disabled { opacity: .35; }
 .btn.primary, .btn.accent { background: var(--ink); color: var(--ground); border-color: var(--ink); }
 .btn.primary:active, .btn.accent:active { opacity: .8; }
@@ -59,6 +63,16 @@ body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
   border: 1px solid var(--edge); border-radius: var(--radius); box-shadow: none;
 }
 .panel h2 { font-weight: 600; letter-spacing: -.01em; }
+
+/* Overlays open softly: the veil fades, the panel rises, and motion.js draws its outline */
+@keyframes hl-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hl-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes hl-in   { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.overlay:not([hidden]) { animation: hl-fade var(--fast) var(--ease) both; }
+.overlay:not([hidden]) .panel { animation: hl-rise var(--dur) var(--ease) both; }
+/* Helpers a game can put on any element */
+.hl-in { animation: hl-in var(--dur) var(--ease) both; }
+.hl-lift { transition: transform var(--dur) var(--ease), border-color var(--fast) var(--ease), outline-color var(--fast) var(--ease); }
 
 /* Plates: any bordered area */
 .hl-plate { background: var(--ground); border: 1px solid var(--line); border-radius: var(--radius); }
