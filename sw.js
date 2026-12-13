@@ -1,5 +1,5 @@
 // Service worker: precache everything, serve cache-first. Bump VERSION on any change.
-const VERSION = 'v9';
+const VERSION = 'v10';
 const CACHE = 'family-games-' + VERSION;
 const FILES = [
   './',
@@ -44,6 +44,8 @@ const FILES = [
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
+  'setup/',
+  'setup/index.html',
   'solitaire/',
   'solitaire/index.html',
   'solitaire/solitaire.css',

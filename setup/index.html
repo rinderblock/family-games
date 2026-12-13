@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting Family Games</title>
+<meta name="claude:search" content="A short picture guide for putting the Family Games web app on an iPad Home Screen. Five numbered steps, each with a thin-line drawing of the iPad screen and the spot to tap circled: open the link in Safari, tap Share, tap Add to Home Screen, tap Add, then tap the new icon. Like a printed quick-start card.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#08090a);--ink:light-dark(#232327,#d0d6e0);--muted:light-dark(#6f6f78,#8a8c95);--edge:light-dark(#a4a4ac,#5b5d64);--mid:light-dark(#c3c3c9,#3e3e44);--line:light-dark(#e0e0e4,#29292d);--sunk:light-dark(#f6f6f7,#0f1012);--tap:light-dark(#c8102e,#ff5a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.5 ui-sans-serif,system-ui,-apple-system,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:clamp(24px,4vw,48px) max(16px,4vw) 48px}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;padding-bottom:22px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:650}
+header p{margin:0;color:var(--muted);max-width:34em}
+.link{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+.link a{font-size:19px;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+button{font:inherit;font-size:16px;font-weight:500;min-height:44px;padding:0 16px;border:1px solid var(--edge);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.icon{width:96px;height:96px;border-radius:22px;border:1px solid var(--line)}
+ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:26px}
+li{border:1px solid var(--line);border-radius:16px;padding:18px 18px 20px;display:grid;grid-template-rows:auto auto 1fr;gap:12px}
+.n{display:flex;align-items:baseline;gap:12px}
+.n b{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:20px}
+h2{font-size:22px;line-height:1.2;margin:0;font-weight:650}
+li p{margin:0;color:var(--muted);font-size:17px}
+li p strong{color:var(--ink);font-weight:600}
+svg{width:100%;height:auto;display:block;align-self:end}
+svg .s{fill:var(--bg);stroke:var(--edge);stroke-width:1.2}
+svg .l{fill:none;stroke:var(--line);stroke-width:1.2}
+svg .m{fill:none;stroke:var(--mid);stroke-width:1.2}
+svg .k{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+svg .f{fill:var(--sunk);stroke:var(--line);stroke-width:1}
+svg .t{fill:var(--ink);font:500 11px ui-sans-serif,system-ui,-apple-system,sans-serif}
+svg .tm{fill:var(--muted);font:400 10px ui-sans-serif,system-ui,-apple-system,sans-serif}
+svg .tb{fill:var(--ink);font:650 12px ui-sans-serif,system-ui,-apple-system,sans-serif}
+svg .ring{fill:none;stroke:var(--tap);stroke-width:2.4}
+svg .hand{fill:var(--bg);stroke:var(--tap);stroke-width:1.6;stroke-linejoin:round}
+.after{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.after div{padding:16px 18px;border-radius:14px;background:var(--sunk)}
+.after h3{margin:0 0 4px;font-size:18px}
+.after p{margin:0;color:var(--muted);font-size:16px}
+@media(max-width:560px){header{grid-template-columns:1fr}.icon{display:none}body{font-size:17px}}
+@media(prefers-reduced-motion:no-preference){svg .ring{animation:pulse 2.4s cubic-bezier(.32,.72,0,1) infinite}}
+@keyframes pulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.45}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>Getting Family Games on your iPad</h1>
+    <p>Five taps, about a minute. Once it&rsquo;s done, Family Games sits on your Home Screen like any other app &mdash; no ads, nothing to buy, no account.</p>
+    <div class="link"><a id="url" href="https://rinderblock.github.io/family-games/">rinderblock.github.io/family-games</a><button id="copy" type="button">Copy link</button></div>
+  </div>
+  <img class="icon" alt="The Family Games icon: a spade card" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAD9ElEQVR42u3dQWrbQBQGYB8kUOhxug6EnqLLnCK0kCv0DrlBvM46h3GnCExpXUeW3sy8kT7xb5KQgOLP741HI83h07cvIhdz8C8QOAQOgUPgEDgEDoFD4BA4BA4ROAQOgUPgEDgEDoFD4BA4BA4ROAQOgUPgEDgEjnn5/vLz+P522tBRTqecFByr8vD8eNr0UU4QjiXZWLW4UkXguLmVnHZzpG0xB91EfxkJx04aSv7mkhHHaZcHHHrKSJ3lYChqWAoHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccPx7vL4eS+CA44KMu7vPJb18wJEUx9PTj0nGlPIlHHD8Pu7vv/4pY0r5Jhy7xnFuJf9LyxYDRyIcFwtGxxICRwocHxaMLiUEjv44ZhaM9iUEjp44yrt/sYyzj3olBI5uOBa0ksYtBo4+OFYWjDYtBo4OOMJlVPIBR2sclWTU8AFHUxxVZYT7gKMRjsDhZ7MhKhyNcDSoGeH1A44WOBrLiPIBR3UcXWSE+ICjLo6OMtb7gKMijsaD0PDBKRy1cCSRscYHHLVwdG8o65sLHFVw/LUCNEMWrEKFIx5HqoayprnAEY8jVUNZ01zgCMaRtmwsKB5wBONIWzYWFA84InEkLxu3Fg84InEkLxu3Fg84wnAMUTZuKh5whOFIOLexcs4DjjAco8iYAkc7HAP1lPmdBY4YHAP1lPmdBY4YHGPJmNlZ4IADjpo4hhtwzBx2wBGAY7gBx8xhBxxwwAEHHHDAkQvHiDLmfGCBQ+WAAw444IADDjjMkJohdW3FtZUt4xhi9eitK0nhsJ4DDssELRO0wNgCY/etuG/FHW/ueHMjtRupPYLBIxg82Sdl/VjwWDA4Kj4wLkkJWbxhDxx1n0Pa/fPtmg1p4WjxeOvyxr2ipPxoeglvmsKafuvK31z/bHw4WuAIrzFtNqiGIwuOGvPfcGwBx4Kha4Oth+Hoj2Px597a+w7D0R+HTYfhqDJdVrV4wNEZR5uVGXCMhyNkCrVec4GjG47AydNK0x5w9MERfmWuxuADjj447GUPR9MFH/ayHx6Hvezh6LYIKHDwAUc7HM2Wh0X5gKMdjmkFRpvAsalL9gkPOOCAAw444IADDjjggAMOOOCAAw444IADDjjggAMOOOCIzMPz4z5xlBOH4+PsE0fCFyIjjuP7295klFOGQ2cZpqckxbG3YWnCoWhqHPtpLjkbSnYce+gvObvJGDjOLWZjVaScTtpWMhgOgUPgEDgEDoFD4BCBQ+AQOAQOgUPgEDgEDoFD4BCBQ+AQOAQOgUPgEDgEDoFD4JB95xfscw7p6KIdAwAAAABJRU5ErkJggg==">
+</header>
+
+<ol>
+  <li>
+    <div class="n"><b>1</b><h2>Open the link in Safari</h2></div>
+    <p>Tap the link from the text or email. It should open in <strong>Safari</strong>, the blue compass app. If it opens somewhere else, copy the link and paste it into Safari.</p>
+    <svg viewBox="0 0 320 200" aria-hidden="true">
+      <rect class="s" x="20" y="10" width="280" height="186" rx="16"/>
+      <rect class="f" x="34" y="24" width="252" height="158" rx="8"/>
+      <rect class="s" x="48" y="44" width="150" height="34" rx="14"/>
+      <text class="t" x="62" y="65">Here are Mom&#8217;s games!</text>
+      <rect class="s" x="48" y="88" width="214" height="52" rx="14"/>
+      <text class="tm" x="62" y="103">Tap to open:</text>
+      <text class="tb" x="62" y="127" text-decoration="underline">rinderblock.github.io/family-games</text>
+      <ellipse class="ring" cx="160" cy="123" rx="110" ry="13"/>
+      <path class="hand" d="M252 140 l0 -16 a5 5 0 0 1 10 0 l0 20 l6 -4 a6 6 0 0 1 8 8 l-14 16 h-14 l-4 -14 z"/>
+    </svg>
+  </li>
+  <li>
+    <div class="n"><b>2</b><h2>Tap the Share button</h2></div>
+    <p>It&rsquo;s the <strong>square with an arrow pointing up</strong>, at the top right of the screen, next to the web address.</p>
+    <svg viewBox="0 0 320 200" aria-hidden="true">
+      <rect class="s" x="20" y="10" width="280" height="186" rx="16"/>
+      <rect class="f" x="34" y="24" width="252" height="158" rx="8"/>
+      <rect class="s" x="34" y="24" width="252" height="34" rx="8"/>
+      <rect class="f" x="96" y="32" width="128" height="18" rx="6"/>
+      <text class="tm" x="104" y="45">family-games</text>
+      <path class="k" d="M48 41 l5 -5 M48 41 l5 5 M66 41 l-5 -5 M66 41 l-5 5"/>
+      <g transform="translate(250 30)"><path class="k" d="M-6 6 v10 h20 v-10 M4 -2 v13 M-1 3 l5 -5 l5 5"/></g>
+      <circle class="ring" cx="254" cy="39" r="16"/>
+      <path class="hand" d="M262 72 l0 -16 a5 5 0 0 1 10 0 l0 20 l6 -4 a6 6 0 0 1 8 8 l-14 16 h-14 l-4 -14 z"/>
+      <rect class="s" x="52" y="78" width="60" height="60" rx="8"/><rect class="s" x="124" y="78" width="60" height="60" rx="8"/><rect class="s" x="196" y="78" width="56" height="60" rx="8"/>
+      <line class="m" x1="52" y1="152" x2="140" y2="152"/><line class="m" x1="124" y1="152" x2="210" y2="152"/>
+    </svg>
+  </li>
+  <li>
+    <div class="n"><b>3</b><h2>Tap &ldquo;Add to Home Screen&rdquo;</h2></div>
+    <p>A list pops up. <strong>Scroll down</strong> in it until you see <strong>Add to Home Screen</strong> (a square with a plus), then tap it.</p>
+    <svg viewBox="0 0 320 200" aria-hidden="true">
+      <rect class="s" x="20" y="10" width="280" height="186" rx="16"/>
+      <rect class="f" x="34" y="24" width="252" height="158" rx="8"/>
+      <rect class="s" x="108" y="34" width="172" height="142" rx="12"/>
+      <g>
+        <text class="t" x="124" y="58">Copy</text><line class="l" x1="120" y1="68" x2="268" y2="68"/>
+        <text class="t" x="124" y="86">Add Bookmark</text><line class="l" x1="120" y1="96" x2="268" y2="96"/>
+        <text class="t" x="124" y="114">Add to Favorites</text><line class="l" x1="120" y1="124" x2="268" y2="124"/>
+        <text class="tb" x="124" y="146">Add to Home Screen</text>
+        <g transform="translate(258 140)"><rect class="k" x="-6" y="-6" width="14" height="14" rx="3"/><path class="k" d="M1 -2 v6 M-2 1 h6"/></g>
+      </g>
+      <rect class="ring" x="114" y="128" width="160" height="28" rx="9"/>
+    </svg>
+  </li>
+  <li>
+    <div class="n"><b>4</b><h2>Tap &ldquo;Add&rdquo;</h2></div>
+    <p>You&rsquo;ll see the little spade icon and the name <strong>Family Games</strong>. Leave the name as it is and tap <strong>Add</strong> at the top right.</p>
+    <svg viewBox="0 0 320 200" aria-hidden="true">
+      <rect class="s" x="20" y="10" width="280" height="186" rx="16"/>
+      <rect class="f" x="34" y="24" width="252" height="158" rx="8"/>
+      <rect class="s" x="44" y="38" width="232" height="128" rx="12"/>
+      <text class="tm" x="56" y="60">Cancel</text>
+      <text class="tb" x="104" y="60">Add to Home Screen</text>
+      <text class="tb" x="242" y="60">Add</text>
+      <circle class="ring" cx="252" cy="56" r="16"/>
+      <line class="l" x1="44" y1="72" x2="276" y2="72"/>
+      <image x="80" y="86" width="40" height="40" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAD9ElEQVR42u3dQWrbQBQGYB8kUOhxug6EnqLLnCK0kCv0DrlBvM46h3GnCExpXUeW3sy8kT7xb5KQgOLP741HI83h07cvIhdz8C8QOAQOgUPgEDgEDoFD4BA4BA4ROAQOgUPgEDgEDoFD4BA4BA4ROAQOgUPgEDgEjnn5/vLz+P522tBRTqecFByr8vD8eNr0UU4QjiXZWLW4UkXguLmVnHZzpG0xB91EfxkJx04aSv7mkhHHaZcHHHrKSJ3lYChqWAoHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccPx7vL4eS+CA44KMu7vPJb18wJEUx9PTj0nGlPIlHHD8Pu7vv/4pY0r5Jhy7xnFuJf9LyxYDRyIcFwtGxxICRwocHxaMLiUEjv44ZhaM9iUEjp44yrt/sYyzj3olBI5uOBa0ksYtBo4+OFYWjDYtBo4OOMJlVPIBR2sclWTU8AFHUxxVZYT7gKMRjsDhZ7MhKhyNcDSoGeH1A44WOBrLiPIBR3UcXWSE+ICjLo6OMtb7gKMijsaD0PDBKRy1cCSRscYHHLVwdG8o65sLHFVw/LUCNEMWrEKFIx5HqoayprnAEY8jVUNZ01zgCMaRtmwsKB5wBONIWzYWFA84InEkLxu3Fg84InEkLxu3Fg84wnAMUTZuKh5whOFIOLexcs4DjjAco8iYAkc7HAP1lPmdBY4YHAP1lPmdBY4YHGPJmNlZ4IADjpo4hhtwzBx2wBGAY7gBx8xhBxxwwAEHHHDAkQvHiDLmfGCBQ+WAAw444IADDjjMkJohdW3FtZUt4xhi9eitK0nhsJ4DDssELRO0wNgCY/etuG/FHW/ueHMjtRupPYLBIxg82Sdl/VjwWDA4Kj4wLkkJWbxhDxx1n0Pa/fPtmg1p4WjxeOvyxr2ipPxoeglvmsKafuvK31z/bHw4WuAIrzFtNqiGIwuOGvPfcGwBx4Kha4Oth+Hoj2Px597a+w7D0R+HTYfhqDJdVrV4wNEZR5uVGXCMhyNkCrVec4GjG47AydNK0x5w9MERfmWuxuADjj447GUPR9MFH/ayHx6Hvezh6LYIKHDwAUc7HM2Wh0X5gKMdjmkFRpvAsalL9gkPOOCAAw444IADDjjggAMOOOCAAw444IADDjjggAMOOOCIzMPz4z5xlBOH4+PsE0fCFyIjjuP7295klFOGQ2cZpqckxbG3YWnCoWhqHPtpLjkbSnYce+gvObvJGDjOLWZjVaScTtpWMhgOgUPgEDgEDoFD4BCBQ+AQOAQOgUPgEDgEDoFD4BCBQ+AQOAQOgUPgEDgEDoFD4JB95xfscw7p6KIdAwAAAABJRU5ErkJggg==" preserveAspectRatio="xMidYMid slice"/>
+      <rect class="m" x="80" y="86" width="40" height="40" rx="9"/>
+      <text class="t" x="132" y="104">Family Games</text>
+      <line class="l" x1="132" y1="112" x2="240" y2="112"/>
+      <text class="tm" x="132" y="126">rinderblock.github.io</text>
+      <path class="hand" d="M258 86 l0 -16 a5 5 0 0 1 10 0 l0 20 l6 -4 a6 6 0 0 1 8 8 l-14 16 h-14 l-4 -14 z"/>
+    </svg>
+  </li>
+  <li>
+    <div class="n"><b>5</b><h2>Play from the new icon</h2></div>
+    <p>Family Games is now on your Home Screen. <strong>Tap it any time</strong> to pick a game. You can drag it next to your other games, just like any app.</p>
+    <svg viewBox="0 0 320 200" aria-hidden="true">
+      <rect class="s" x="20" y="10" width="280" height="186" rx="16"/>
+      <rect class="f" x="34" y="24" width="252" height="158" rx="8"/>
+      <g id="apps"></g>
+      <image x="238" y="128" width="36" height="36" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAD9ElEQVR42u3dQWrbQBQGYB8kUOhxug6EnqLLnCK0kCv0DrlBvM46h3GnCExpXUeW3sy8kT7xb5KQgOLP741HI83h07cvIhdz8C8QOAQOgUPgEDgEDoFD4BA4BA4ROAQOgUPgEDgEDoFD4BA4BA4ROAQOgUPgEDgEjnn5/vLz+P522tBRTqecFByr8vD8eNr0UU4QjiXZWLW4UkXguLmVnHZzpG0xB91EfxkJx04aSv7mkhHHaZcHHHrKSJ3lYChqWAoHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccPx7vL4eS+CA44KMu7vPJb18wJEUx9PTj0nGlPIlHHD8Pu7vv/4pY0r5Jhy7xnFuJf9LyxYDRyIcFwtGxxICRwocHxaMLiUEjv44ZhaM9iUEjp44yrt/sYyzj3olBI5uOBa0ksYtBo4+OFYWjDYtBo4OOMJlVPIBR2sclWTU8AFHUxxVZYT7gKMRjsDhZ7MhKhyNcDSoGeH1A44WOBrLiPIBR3UcXWSE+ICjLo6OMtb7gKMijsaD0PDBKRy1cCSRscYHHLVwdG8o65sLHFVw/LUCNEMWrEKFIx5HqoayprnAEY8jVUNZ01zgCMaRtmwsKB5wBONIWzYWFA84InEkLxu3Fg84InEkLxu3Fg84wnAMUTZuKh5whOFIOLexcs4DjjAco8iYAkc7HAP1lPmdBY4YHAP1lPmdBY4YHGPJmNlZ4IADjpo4hhtwzBx2wBGAY7gBx8xhBxxwwAEHHHDAkQvHiDLmfGCBQ+WAAw444IADDjjMkJohdW3FtZUt4xhi9eitK0nhsJ4DDssELRO0wNgCY/etuG/FHW/ueHMjtRupPYLBIxg82Sdl/VjwWDA4Kj4wLkkJWbxhDxx1n0Pa/fPtmg1p4WjxeOvyxr2ipPxoeglvmsKafuvK31z/bHw4WuAIrzFtNqiGIwuOGvPfcGwBx4Kha4Oth+Hoj2Px597a+w7D0R+HTYfhqDJdVrV4wNEZR5uVGXCMhyNkCrVec4GjG47AydNK0x5w9MERfmWuxuADjj447GUPR9MFH/ayHx6Hvezh6LYIKHDwAUc7HM2Wh0X5gKMdjmkFRpvAsalL9gkPOOCAAw444IADDjjggAMOOOCAAw444IADDjjggAMOOOCIzMPz4z5xlBOH4+PsE0fCFyIjjuP7295klFOGQ2cZpqckxbG3YWnCoWhqHPtpLjkbSnYce+gvObvJGDjOLWZjVaScTtpWMhgOgUPgEDgEDoFD4BCBQ+AQOAQOgUPgEDgEDoFD4BCBQ+AQOAQOgUPgEDgEDoFD4JB95xfscw7p6KIdAwAAAABJRU5ErkJggg==" preserveAspectRatio="xMidYMid slice"/>
+      <rect class="m" x="238" y="128" width="36" height="36" rx="8"/>
+      <text class="tm" x="256" y="177" text-anchor="middle">Family Games</text>
+      <circle class="ring" cx="256" cy="146" r="27"/>
+    </svg>
+  </li>
+</ol>
+
+<section class="after">
+  <div><h3>Your games are saved</h3><p>Stop in the middle of any game and it will be right where you left it next time.</p></div>
+  <div><h3>Updates come by themselves</h3><p>If something new appears, it shows up after you open Family Games once or twice. There&rsquo;s nothing to install.</p></div>
+  <div><h3>Keep the icon</h3><p>Deleting the Family Games icon can also delete your saved games and scores.</p></div>
+</section>
+</main>
+<script>
+{
+  const g = document.getElementById('apps');
+  const cells = [];
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) {
+    const x = 54 + c * 46, y = 36 + r * 46;
+    if (r === 2 && c === 4) continue;
+    cells.push('<rect class="s" x="' + x + '" y="' + y + '" width="36" height="36" rx="8"/>');
+  }
+  g.innerHTML = cells.join('');
+  const btn = document.getElementById('copy');
+  btn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(document.getElementById('url').href); btn.textContent = 'Copied'; }
+    catch (e) { btn.textContent = 'Press and hold the link to copy'; }
+    setTimeout(() => { btn.textContent = 'Copy link'; }, 2400);
+  });
+}
+</script>
+</body>
+</html>
