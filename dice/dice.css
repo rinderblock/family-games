@@ -84,27 +84,73 @@ body {
 .roll:active { opacity: .8; }
 .roll:disabled { background: transparent; color: var(--ink); border-color: var(--line); opacity: .35; }
 
-/* Scorecard: a hairline table */
-#card { width: 100%; height: 100%; border-collapse: collapse; background: var(--ground); color: var(--ink); table-layout: fixed;
-  border: 1px solid var(--edge); border-radius: var(--radius); overflow: hidden; font-size: clamp(13px, 2.1vmin, 18px); }
-#card th, #card td { padding: 0 6px; height: 28px; border-bottom: 1px solid var(--line); text-align: center; font-family: var(--mono); font-variant-numeric: tabular-nums; }
-#card th.lab, #card td.lab { text-align: left; width: 40%; padding-left: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--sans); }
-#card thead th { background: var(--ground); color: var(--ink); font-weight: 500; font-size: .95em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-bottom: 1px solid var(--edge); }
-#card thead th.cur { font-weight: 700; }
-/* The current player's ink edge is one marker that glides between columns (placed by dice.js) */
-#edgeclip { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; border-radius: var(--radius); pointer-events: none; }
-#edge { position: absolute; top: 0; bottom: 0; border: 1px solid var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); opacity: 0;
-  transition: left var(--move) var(--ease), width var(--move) var(--ease), opacity var(--fast) var(--ease); }
-#edge::after { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--hh, 28px) - 3px); height: 3px; background: var(--ink); }
-#card tr.sec td { background: var(--sunk); font-weight: 600; color: var(--ink); }
-#card tr.tot td { font-weight: 700; border-top: 1px solid var(--edge); }
-#card tr.pick { cursor: pointer; }
-#card tr.pick:active td { background: var(--line); }
-#card tr.pick td.lab { font-weight: 600; }
-#card .prev { color: var(--muted); font-style: italic; font-weight: 600; }
-#card tr.pick td.cur .prev { color: var(--muted); }
-#card tr.off .lab { color: var(--muted); }
-#card tr.sep td { border-top: 1px solid var(--edge); }
+/* Score card: tiles. Open tiles you can score have a grey edge and a grey preview;
+   tap one to score it. Scored tiles sink and show the number in ink. */
+#card { display: flex; flex-direction: column; gap: 8px; color: var(--ink); font-size: clamp(13px, 1.9vmin, 17px); }
+#card .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+#card .chip {
+  flex: 1 1 0; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0 12px; font: inherit; color: var(--ink); background: var(--ground); cursor: pointer;
+  border: 1px solid var(--line); border-radius: 10px;
+  transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+#card .chip .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#card .chip b { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+#card .chip.view { background: var(--sunk); }
+#card .chip.cur { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+#card .viewing { margin: -2px 0 0; font-size: .9em; color: var(--muted); text-align: center; }
+#card .sect { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 2px 2px 0; font-weight: 600; }
+#card .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+#card .tile {
+  position: relative; min-height: clamp(76px, 11vmin, 104px); padding: 9px 10px 8px; margin: 0;
+  display: grid; grid-template-rows: auto 1fr auto; align-items: start; text-align: left;
+  font: inherit; color: var(--ink); background: var(--ground);
+  border: 1px solid var(--line); border-radius: 12px; cursor: default;
+  transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease), transform var(--dur) var(--ease);
+}
+#card .tile .nm { font-weight: 600; line-height: 1.15; align-self: end; }
+#card .tile .hint { font-family: var(--mono); font-size: .72em; letter-spacing: .02em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#card .tile .val {
+  position: absolute; right: 10px; top: 7px; font-family: var(--mono); font-size: 1.45em; font-weight: 600;
+  font-variant-numeric: tabular-nums; line-height: 1;
+}
+#card .tile .val.prev { color: var(--muted); font-weight: 500; }
+#card .tile .val.dash { color: var(--line); font-weight: 400; }
+#card .mini { display: grid; grid-template: repeat(3, 5px) / repeat(3, 5px); gap: 2px; padding: 3px; width: max-content;
+  border: 1px solid var(--edge); border-radius: 5px; }
+#card .mini i { width: 5px; height: 5px; border-radius: 50%; }
+#card .mini i.on { background: var(--ink); }
+
+/* states */
+#card .tile.pick { border-color: var(--edge); cursor: pointer; }
+#card .tile.pick:active { border-color: var(--ink); transform: scale(.97); transition-duration: 80ms; }
+#card .tile.pick:not(.zero) .val.prev { color: var(--ink); }
+#card .tile.pick:not(.zero) { border-color: var(--ink); }
+#card .tile.zero .nm { color: var(--muted); }
+#card .tile.done { background: var(--sunk); border-color: transparent; }
+#card .tile.done .nm, #card .tile.done .hint { color: var(--muted); }
+#card .tile.done .mini { border-color: var(--line); }
+#card .tile.done .mini i.on { background: var(--muted); }
+#card .tile.off { border-style: dashed; }
+#card .tile.off .nm { color: var(--muted); }
+#card .tile.sum { background: var(--ground); border-color: var(--line); border-style: dashed; }
+#card .tile.sum .nm { color: var(--muted); font-weight: 500; }
+#card .tile.bonus .track { align-self: center; display: block; height: 1px; background: var(--line); margin: 6px 0 2px; }
+#card .tile.bonus .track span { display: block; height: 1px; background: var(--ink); transition: width var(--dur) var(--ease); }
+#card .tile.bonus.got { border-style: solid; border-color: var(--ink); }
+#card .grand {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  padding: 12px 14px; border: 1px solid var(--ink); border-radius: 12px; font-weight: 600;
+}
+#card .grand .val { font-family: var(--mono); font-size: 1.6em; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) {
+  #card .tiles { gap: 6px; }
+  #card .tile { padding: 7px 7px 6px; min-height: 70px; }
+  #card .tile .hint { display: none; }
+  #card .tile { min-height: 84px; }
+  #card .tile .nm { align-self: start; font-size: .92em; }
+  #card .tile .val { position: static; justify-self: end; align-self: end; font-size: 1.2em; }
+}
 
 /* Overlays (look comes from the shared .overlay / .panel) */
 .overlay {

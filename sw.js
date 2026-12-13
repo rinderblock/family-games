@@ -1,5 +1,5 @@
 // Service worker: precache everything, serve cache-first. Bump VERSION on any change.
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = 'family-games-' + VERSION;
 const FILES = [
   './',

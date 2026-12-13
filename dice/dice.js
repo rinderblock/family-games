@@ -92,7 +92,7 @@ var FiveDice = (function () {
   var stats = load(KEY_STATS, { played: 0, best: 0 });
   var S = null, busy = false, timer = null, pendingN = settings.n, mode = 'settings';
   var M = typeof Motion !== 'undefined' ? Motion : null;
-  var lastKey = null, justScored = null, edgeOn = false, overShown = false;
+  var lastKey = null, justScored = null, overShown = false;
 
   function pname(i) { var n = (settings.names[i] || '').trim(); return n || 'Player ' + (i + 1); }
 
@@ -118,7 +118,7 @@ var FiveDice = (function () {
     if (timer) { clearTimeout(timer); timer = null; }
     busy = false;
     settings.n = n; store(KEY_SET, settings);
-    S = fresh(n); save();
+    S = fresh(n); viewP = null; save();
     $('over').hidden = true;
     renderAll();
   }
@@ -154,7 +154,7 @@ var FiveDice = (function () {
       finish();
     } else {
       S.undo = snap;
-      S.cur = (S.cur + 1) % S.n;
+      S.cur = (S.cur + 1) % S.n; viewP = null;
       S.dice = [0, 0, 0, 0, 0]; S.held = [false, false, false, false, false]; S.rollsLeft = 3;
     }
     save(); renderAll();
@@ -279,38 +279,53 @@ var FiveDice = (function () {
     else h.textContent = 'No rolls left. Tap a category to score.';
   }
 
+  /* ---------- score card: tiles ----------
+     Upper: six number tiles + bonus + upper total. Lower: seven tiles + lower total. Then the grand total.
+     With 2–4 players, a row of player chips shows each total; tap one to look at that player's card. */
+  var HINT = ['', '', '', '', '', '', '3 alike · sum', '4 alike · sum', '3 + 2 · 25', 'run of 4 · 30', 'run of 5 · 40', '5 alike · 50', 'any · sum'];
+  var viewP = null;
+  function shownP() { return viewP !== null && viewP < S.n ? viewP : (S.over ? 0 : S.cur); }
+  function face(n) {
+    var on = PIPS[n], h = '<span class="mini" aria-hidden="true">';
+    for (var k = 0; k < 9; k++) h += '<i' + (on.indexOf(k) >= 0 ? ' class="on"' : '') + '></i>';
+    return h + '</span>';
+  }
   function cardHTML() {
-    var cats = F.CATS, ready = rolled() && !S.over && !busy, ok = ready ? F.allowed(S.cards[S.cur], S.dice) : [];
-    var T = S.cards.map(F.totals);
-    var h = '<thead><tr><th class="lab"></th>';
-    for (var p = 0; p < S.n; p++) h += '<th class="' + (p === S.cur && !S.over ? 'cur' : '') + '">' + esc(pname(p)) + '</th>';
-    h += '</tr></thead><tbody>';
-    function cells(fn, cls) {
-      var s = '';
-      for (var p = 0; p < S.n; p++) s += '<td class="' + (p === S.cur && !S.over ? 'cur ' : '') + (cls || '') + '">' + fn(p) + '</td>';
-      return s;
+    var cats = F.CATS, P = shownP(), mine = P === S.cur && !S.over;
+    var ready = mine && rolled() && !busy, card = S.cards[P];
+    var ok = ready ? F.allowed(card, S.dice) : [], joker = ready && F.jokerActive(card, S.dice);
+    var T = S.cards.map(F.totals), t = T[P], h = '';
+    if (S.n > 1) {
+      h += '<div class="chips">';
+      for (var p = 0; p < S.n; p++)
+        h += '<button type="button" class="chip' + (p === S.cur && !S.over ? ' cur' : '') + (p === P ? ' view' : '') + '" data-p="' + p + '">' +
+             '<span class="nm">' + esc(pname(p)) + '</span><b>' + T[p].grand + '</b></button>';
+      h += '</div>';
+      if (!mine && !S.over) h += '<p class="viewing">Looking at ' + esc(pname(P)) + "'s card &middot; tap " + esc(pname(S.cur)) + ' to go back</p>';
     }
-    function catRow(c, extraCls) {
-      var can = ok.indexOf(c.id) >= 0;
-      var row = '<tr data-id="' + c.id + '" class="' + (can ? 'pick ' : '') + (ready && !can && S.cards[S.cur].s[c.id] === null ? 'off ' : '') + (extraCls || '') + '"' + (can ? ' data-cat="' + c.id + '"' : '') + '><td class="lab">' + c.label + '</td>';
-      row += cells(function (p) {
-        var v = S.cards[p].s[c.id];
-        if (v !== null) return v;
-        if (p === S.cur && can) return '<span class="prev">' + F.score(c.id, S.dice, F.jokerActive(S.cards[p], S.dice)) + '</span>';
-        return '';
-      });
-      return row + '</tr>';
+    function tile(c) {
+      var v = card.s[c.id], can = ok.indexOf(c.id) >= 0, cls = 'tile', num = '';
+      if (v !== null) { cls += ' done'; num = '<b class="val">' + v + '</b>'; }
+      else if (can) {
+        var pv = F.score(c.id, S.dice, joker);
+        cls += ' pick' + (pv ? '' : ' zero'); num = '<b class="val prev">' + pv + '</b>';
+      } else { cls += ready ? ' off' : ' open'; num = '<b class="val dash">&ndash;</b>'; }
+      return '<button type="button" class="' + cls + '" data-id="' + c.id + '"' + (can ? ' data-cat="' + c.id + '"' : ' tabindex="-1"') + '>' +
+        (c.id < 6 ? face(c.id + 1) : '<span class="hint">' + HINT[c.id] + '</span>') +
+        '<span class="nm">' + c.label + '</span>' + num + '</button>';
     }
-    function sumRow(label, fn, cls) { return '<tr class="' + cls + '"><td class="lab">' + label + '</td>' + cells(fn) + '</tr>'; }
-    for (var i = 0; i < 6; i++) h += catRow(cats[i]);
-    h += sumRow('Upper subtotal', function (p) { return T[p].upper + ' / ' + F.BONUS_AT; }, 'sec');
-    h += sumRow('Bonus (+' + F.BONUS + ' at ' + F.BONUS_AT + ')', function (p) { return T[p].bonus || '0'; }, 'sec');
-    h += sumRow('Upper total', function (p) { return T[p].upperTotal; }, 'tot');
-    for (i = 6; i < 13; i++) h += catRow(cats[i], i === 6 ? 'sep' : '');
-    h += sumRow('Extra Five of a Kind (+' + F.EXTRA + ')', function (p) { return T[p].extra; }, 'sec');
-    h += sumRow('Lower total', function (p) { return T[p].lowerTotal; }, 'tot');
-    h += sumRow('Grand total', function (p) { return T[p].grand; }, 'tot sep');
-    return h + '</tbody>';
+    var pct = Math.min(100, Math.round(t.upper / F.BONUS_AT * 100));
+    h += '<div class="sect"><span>Upper</span><span class="hl-label">' + t.upper + ' / ' + F.BONUS_AT + ' for +' + F.BONUS + '</span></div>';
+    h += '<div class="tiles">';
+    for (var i = 0; i < 6; i++) h += tile(cats[i]);
+    h += '<div class="tile sum bonus' + (t.bonus ? ' got' : '') + '"><span class="hint">bonus</span><span class="nm">+' + F.BONUS + ' at ' + F.BONUS_AT + '</span>' +
+         '<span class="track"><span style="width:' + pct + '%"></span></span><b class="val">' + t.bonus + '</b></div>';
+    h += '<div class="tile sum"><span class="hint">upper</span><span class="nm">Total</span><b class="val">' + t.upperTotal + '</b></div>';
+    h += '</div><div class="sect"><span>Lower</span>' + (t.extra ? '<span class="hl-label">extra five of a kind +' + t.extra + '</span>' : '') + '</div><div class="tiles">';
+    for (i = 6; i < 13; i++) h += tile(cats[i]);
+    h += '<div class="tile sum"><span class="hint">lower' + (t.extra ? ' + extra' : '') + '</span><span class="nm">Total</span><b class="val">' + t.lowerTotal + '</b></div>';
+    h += '</div><div class="grand"><span>' + (S.n > 1 ? esc(pname(P)) + ' &middot; ' : '') + 'Grand total</span><b class="val">' + t.grand + '</b></div>';
+    return h;
   }
 
   function renderOver() {
@@ -331,40 +346,26 @@ var FiveDice = (function () {
       Array.prototype.forEach.call($('over-scores').children, function (row, i) { M.enter(row, 200 + i * 60, 8); });
   }
 
-  /* ---------- motion for the score sheet ---------- */
+  /* ---------- motion for the score card ---------- */
   function animateCard() {
-    var card = $('card'), key = S.dice.join() + '|' + S.cur + '|' + S.rollsLeft + '|' + S.over;
+    var card = $('card'), key = S.dice.join() + '|' + S.cur + '|' + S.rollsLeft + '|' + S.over + '|' + shownP();
     var changed = key !== lastKey; lastKey = key;
     if (!M || M.reduced()) { justScored = null; return; }
-    if (justScored) { // the chosen cell pulses; subtotals and totals in that column rise in, 30ms apart down the sheet
-      var js = justScored, tr = card.querySelector('tr[data-id="' + js.cat + '"]'); justScored = null;
-      if (tr) M.pulse(tr.children[1 + js.p]);
-      Array.prototype.forEach.call(card.querySelectorAll('tr.sec, tr.tot'), function (r, i) {
-        if (r.children[1 + js.p]) M.enter(r.children[1 + js.p], i * 30, 6);
-      });
-    } else if (changed) { // new dice: previews rise in, spreading from the best one
-      var prevs = Array.prototype.slice.call(card.querySelectorAll('.prev')), best = 0;
-      prevs.forEach(function (p, i) { if (+p.textContent > +prevs[best].textContent) best = i; });
-      prevs.forEach(function (p, i) { M.enter(p, M.delay(i, best, 30), 6); });
+    if (justScored) { // the chosen tile pulses and its number rises in; the totals follow, spreading out from it
+      var js = justScored, tile = card.querySelector('.tile[data-id="' + js.cat + '"]'); justScored = null;
+      if (tile) { M.pulse(tile); M.enter(tile.querySelector('.val'), 0, 6); }
+      M.ripple(card.querySelectorAll('.tile.sum .val, .grand .val, .chip b'), tile, 30, function (el, d) { M.enter(el, d, 6); });
+    } else if (changed) { // new dice: previews rise in, spreading out from the best one
+      var tiles = Array.prototype.slice.call(card.querySelectorAll('.tile.pick')), best = null, bv = -1;
+      tiles.forEach(function (el) { var v = +el.querySelector('.val').textContent; if (v > bv) { bv = v; best = el; } });
+      M.ripple(tiles.map(function (el) { return el.querySelector('.val'); }), best, 30, function (el, d) { M.enter(el, d, 6); });
     }
-  }
-  // One ink edge round the current player's column; it glides to the next column when the turn changes.
-  function placeEdge(still) {
-    var wrap = $('card-wrap'), clip = $('edgeclip'), e = $('edge'), th = document.querySelector('#card th.cur');
-    if (!th) { e.style.opacity = 0; edgeOn = false; return; }
-    var t = $('card').getBoundingClientRect(), r = th.getBoundingClientRect(), w = wrap.getBoundingClientRect();
-    clip.style.left = (t.left - w.left + wrap.scrollLeft) + 'px'; clip.style.top = (t.top - w.top + wrap.scrollTop) + 'px';
-    clip.style.height = t.height + 'px'; clip.style.width = t.width + 'px';
-    if (still || !edgeOn) e.style.transition = 'none';
-    e.style.left = (r.left - t.left) + 'px'; e.style.width = r.width + 'px'; e.style.setProperty('--hh', r.height + 'px'); e.style.opacity = 1;
-    if (still || !edgeOn) { void e.offsetWidth; e.style.transition = ''; }
-    edgeOn = true;
   }
 
   function renderAll() {
     renderDice(); renderControls();
     $('card').innerHTML = cardHTML();
-    animateCard(); placeEdge(false);
+    animateCard();
     renderOver();
   }
 
@@ -406,7 +407,9 @@ var FiveDice = (function () {
     var d = e.target.closest('.die'); if (d) toggleHold(+d.dataset.i);
   });
   $('card').addEventListener('click', function (e) {
-    var r = e.target.closest('tr[data-cat]'); if (r) score(+r.dataset.cat);
+    var c = e.target.closest('.chip');
+    if (c) { var p = +c.dataset.p; viewP = (p === (S.over ? 0 : S.cur)) ? null : p; $('card').innerHTML = cardHTML(); animateCard(); return; }
+    var r = e.target.closest('.tile[data-cat]'); if (r && shownP() === S.cur) score(+r.dataset.cat);
   });
   $('btn-roll').addEventListener('click', roll);
   $('btn-undo').addEventListener('click', undo);
@@ -431,9 +434,6 @@ var FiveDice = (function () {
   document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
   window.addEventListener('pagehide', flush);
 
-  var clip = document.createElement('div'); clip.id = 'edgeclip'; clip.innerHTML = '<div id="edge"></div>';
-  $('card-wrap').appendChild(clip);
-  window.addEventListener('resize', function () { placeEdge(true); });
   buildDice();
   var saved = load(KEY_GAME, null);
   S = valid(saved) ? saved : fresh(settings.n);
