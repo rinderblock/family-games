@@ -1,16 +1,26 @@
-/* Shared playing-card look (same as Solitaire). Size with --cw (card width). Position the card yourself. */
+/* Shared playing-card look, Hairline style. Needs common/hairline.css first. Size with --cw (card width). Position the card yourself. */
 .card {
   position: relative; display: block; width: var(--cw, 100px); height: calc(var(--cw, 100px) * 1.4);
-  border-radius: calc(var(--cw, 100px) * .08); background: #fff; border: 1px solid #b8b8b8;
-  box-shadow: 0 1px 3px rgba(0,0,0,.45); font-size: calc(var(--cw, 100px) * .27); font-weight: 600;
+  border-radius: calc(var(--cw, 100px) * .08); background: var(--ground); border: 1px solid var(--edge);
+  box-shadow: none; font-size: calc(var(--cw, 100px) * .27); font-weight: 600;
   overflow: hidden; flex: none;
 }
-.card.red { color: #c8102e; }
-.card.black { color: #15151a; }
+.card.red { color: var(--red); }
+.card.black { color: var(--ink); }
 .card .idx { position: absolute; left: .22em; top: .1em; line-height: 1.1; white-space: nowrap; }
-.card .pip { position: absolute; left: 0; right: 0; top: 38%; text-align: center; font-size: 2em; line-height: 1.2; }
+.card .pip { position: absolute; left: 0; right: 0; top: 38%; text-align: center; font-size: 2em; line-height: 1.2; font-weight: 400; }
+/* Back: fine diagonal hairlines inside an inset frame */
 .card.down {
-  color: transparent; border: calc(var(--cw, 100px) * .04) solid #fff;
-  background: repeating-linear-gradient(45deg, #2a5db0 0 6px, #234e96 6px 12px);
+  color: transparent; border: 1px solid var(--edge);
+  background:
+    linear-gradient(var(--ground), var(--ground)) padding-box,
+    var(--ground);
+}
+.card.down::after {
+  content: ""; position: absolute; inset: calc(var(--cw, 100px) * .07);
+  border: 1px solid var(--mid); border-radius: calc(var(--cw, 100px) * .04);
+  background: repeating-linear-gradient(45deg, transparent 0 5px, var(--line) 5px 6px);
 }
 .card.down > * { display: none; }
+/* The chosen / selected card: the ink edge is the only highlight */
+.card.hl, .card.selected, .card.sel { border-color: var(--ink); }

@@ -1,0 +1,71 @@
+/*
+ * Family Games — shared Hairline look.
+ * Plain ground, one ink colour, hairline strokes. The ink (or a red suit) is
+ * the only strong colour; everything else is a grey line.
+ * Load this BEFORE a game's own stylesheet; games use the variables and classes below.
+ */
+:root {
+  color-scheme: light;
+  --ground: #ffffff;   /* page and plates */
+  --sunk:   #f6f6f7;   /* a slightly sunk area: tables, boards, wells */
+  --ink:    #232327;   /* text and the one bright stroke */
+  --muted:  #6f6f78;   /* secondary text */
+  --edge:   #a4a4ac;   /* silhouettes: card and plate outlines */
+  --mid:    #c3c3c9;   /* ordinary strokes */
+  --line:   #e0e0e4;   /* dim strokes, dividers, button borders */
+  --red:    #c8102e;   /* red suits and mistakes only */
+  --ease:   cubic-bezier(.32, .72, 0, 1);
+  --radius: 14px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ground: #08090a; --sunk: #0f1012; --ink: #d0d6e0; --muted: #8a8c95;
+    --edge: #5b5d64; --mid: #3e3e44; --line: #29292d; --red: #ff5a6e;
+  }
+}
+
+html, body { background: var(--ground); color: var(--ink); }
+body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+
+/* Buttons: hairline outline; .primary is the one filled (ink) button */
+.btn {
+  font: inherit; font-size: 15px; font-weight: 500; letter-spacing: .01em;
+  color: var(--ink); text-decoration: none; cursor: pointer;
+  min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid var(--line); border-radius: 10px; background: transparent;
+  transition: border-color 260ms var(--ease), background 260ms var(--ease), color 260ms var(--ease);
+}
+.btn:active { border-color: var(--ink); }
+.btn:disabled { opacity: .35; }
+.btn.primary, .btn.accent { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.btn.primary:active, .btn.accent:active { opacity: .8; }
+
+/* Toolbar: ground with one hairline under it */
+.hl-bar {
+  background: var(--ground); color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+/* Small monospace labels and numbers */
+.hl-label, .info { font-family: var(--mono); font-size: 12px; letter-spacing: .02em; color: var(--muted); }
+.info b, .hl-label b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* Overlays and panels: a plate with a hairline edge, no shadow */
+.overlay { background: color-mix(in srgb, var(--ground) 72%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.panel {
+  background: var(--ground); color: var(--ink);
+  border: 1px solid var(--edge); border-radius: var(--radius); box-shadow: none;
+}
+.panel h2 { font-weight: 600; letter-spacing: -.01em; }
+
+/* Plates: any bordered area */
+.hl-plate { background: var(--ground); border: 1px solid var(--line); border-radius: var(--radius); }
+
+input[type="checkbox"], input[type="radio"] { accent-color: var(--ink); }
+:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}

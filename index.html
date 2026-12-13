@@ -6,63 +6,107 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Family Games">
-<meta name="theme-color" content="#1f6f4a">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="common/hairline.css">
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-    background: radial-gradient(circle at 50% 0%, #2b8a5f, #1f6f4a 60%, #17543a);
-    background-attachment: fixed; color: #fff;
-    padding: calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right))
-             calc(24px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+    padding: calc(28px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right))
+             calc(28px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
     -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation;
   }
-  main { max-width: 900px; margin: 0 auto; }
-  h1 { font-size: 2.4rem; text-align: center; margin: 12px 0 6px; letter-spacing: .5px; }
-  p.sub { text-align: center; margin: 0 0 32px; opacity: .8; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+  main { max-width: 960px; margin: 0 auto; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 4px 2px 22px; }
+  h1 { font-size: 1.9rem; font-weight: 600; letter-spacing: -.02em; margin: 0; }
+  header .hl-label { white-space: nowrap; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
   .tile {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-    aspect-ratio: 1 / 1; border-radius: 24px; background: #fff; color: #1a1a1a; text-decoration: none;
-    box-shadow: 0 6px 18px rgba(0,0,0,.3); position: relative; transition: transform .12s;
+    position: relative; display: block; text-decoration: none; color: var(--ink);
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--ground);
+    overflow: hidden; transition: border-color 260ms var(--ease);
   }
-  a.tile:active { transform: scale(.97); }
-  .tile .glyph { font-size: 4.5rem; line-height: 1; }
-  .tile .name { font-size: 1.5rem; font-weight: 700; text-align: center; padding: 0 8px; }
-  .tile.red .glyph { color: #c8102e; }
-  .tile.off { background: rgba(255,255,255,.18); color: rgba(255,255,255,.75); box-shadow: none; cursor: default; }
-  .badge { font-size: .8rem; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: rgba(0,0,0,.25); }
-  @media (max-width: 520px) {
-    .grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
-    .tile .glyph { font-size: 3.4rem; }
-    .tile .name { font-size: 1.2rem; }
+  .tile:hover, .tile:active { border-color: var(--edge); }
+  .tile .fig { width: 100%; }
+  .tile .tag { position: absolute; top: 12px; z-index: 1; pointer-events: none; }
+  .tile .num { left: 14px; }
+  .tile .read { right: 14px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .tile .foot {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    padding: 0 16px 14px; margin-top: -6px;
   }
-  .tile:not(.off) .badge { background: #1f6f4a; color: #fff; }
+  .tile .name { font-size: 1.35rem; font-weight: 600; letter-spacing: -.01em; }
+  .tile .kind { white-space: nowrap; }
+  @media (max-width: 540px) {
+    .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tile .name { font-size: 1.05rem; }
+    .tile .kind, .tile .tag { display: none; }
+    .tile .foot { padding: 0 10px 10px; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>Family Games</h1>
-  <p class="sub">No ads. Just play.</p>
+  <header>
+    <h1>Family Games</h1>
+    <span class="hl-label">no ads &middot; just play</span>
+  </header>
   <div class="grid">
-    <a class="tile red" href="solitaire/"><span class="glyph">&#9830;</span><span class="name">Solitaire</span><span class="badge">Play</span></a>
-    <a class="tile red" href="hearts/"><span class="glyph">&#9829;</span><span class="name">Hearts</span><span class="badge">Play</span></a>
-    <a class="tile" href="spades/"><span class="glyph">&#9824;</span><span class="name">Spades</span><span class="badge">Play</span></a>
-    <a class="tile" href="tienlen/"><span class="glyph">&#9812;</span><span class="name">Ti&#7871;n L&ecirc;n</span><span class="badge">Play</span></a>
-    <a class="tile" href="cribbage/"><span class="glyph">&#9827;</span><span class="name">Cribbage</span><span class="badge">Play</span></a>
-    <a class="tile" href="backgammon/"><span class="glyph">&#9673;</span><span class="name">Backgammon</span><span class="badge">Play</span></a>
-    <a class="tile" href="dice/"><span class="glyph">&#9856;</span><span class="name">Five Dice</span><span class="badge">Play</span></a>
-    <a class="tile" href="sudoku/"><span class="glyph">&#9638;</span><span class="name">Sudoku</span><span class="badge">Play</span></a>
-    <a class="tile red" href="gems/"><span class="glyph">&#9670;</span><span class="name">Gem Swap</span><span class="badge">Play</span></a>
+    <a class="tile" href="solitaire/" data-fig="solitaire"><span class="tag hl-label num">01</span><span class="tag hl-label read"></span><div class="fig"></div><div class="foot"><span class="name">Solitaire</span><span class="hl-label kind">cards &middot; 1p</span></div></a>
+    <a class="tile" href="hearts/" data-fig="hearts"><span class="tag hl-label num">02</span><span class="tag hl-label read"></span><div class="fig"></div><div class="foot"><span class="name">Hearts</span><span class="hl-label kind">cards &middot; 4p</span></div></a>
+    <a class="tile" href="spades/" data-fig="spades"><span class="tag hl-label num">03</span><span class="tag hl-label read"></span><div class="fig"></div><div class="foot"><span class="name">Spades</span><span class="hl-label kind">cards &middot; 2&times;2</span></div></a>
+    <a class="tile" href="tienlen/" data-fig="tienlen"><span class="tag hl-label num">04</span><span class="tag hl-label read"></span><div class="fig"></div><div class="foot"><span class="name">Ti&#7871;n L&ecirc;n</span><span class="hl-label kind">cards &middot; 4p</span></div></a>
+    <a class="tile" href="cribbage/" data-fig="cribbage"><span class="tag hl-label num">05</span><span class="tag hl-label read"></span><div class="fig"></div><div class="foot"><span class="name">Cribbage</span><span class="hl-label kind">cards &middot; 2p</span></div></a>
+    <a class="tile" href="backgammon/" data-fig="backgammon"><span class="tag hl-label num">06</span><span class="tag hl-label read"></span><div class="fig"></div><div class="foot"><span class="name">Backgammon</span><span class="hl-label kind">board &middot; 2p</span></div></a>
+    <a class="tile" href="dice/" data-fig="dice"><span class="tag hl-label num">07</span><span class="tag hl-label read"></span><div class="fig"></div><div class="foot"><span class="name">Five Dice</span><span class="hl-label kind">dice &middot; 1&ndash;4p</span></div></a>
+    <a class="tile" href="sudoku/" data-fig="sudoku"><span class="tag hl-label num">08</span><span class="tag hl-label read"></span><div class="fig"></div><div class="foot"><span class="name">Sudoku</span><span class="hl-label kind">puzzle &middot; 1p</span></div></a>
+    <a class="tile" href="gems/" data-fig="gems"><span class="tag hl-label num">09</span><span class="tag hl-label read"></span><div class="fig"></div><div class="foot"><span class="name">Gem Swap</span><span class="hl-label kind">puzzle &middot; 1p</span></div></a>
   </div>
 </main>
+<script src="common/hairline-kernel.js"></script>
 <script>
+/* Figures register themselves with hairline({ name, mount, range, ... }); the tiles mount them. */
+window.FIGS = {};
+window.hairline = function (f) { window.FIGS[f.name] = f; };
+</script>
+<script src="home/solitaire.js"></script>
+<script src="home/hearts.js"></script>
+<script src="home/spades.js"></script>
+<script src="home/tienlen.js"></script>
+<script src="home/cribbage.js"></script>
+<script src="home/backgammon.js"></script>
+<script src="home/dice.js"></script>
+<script src="home/sudoku.js"></script>
+<script src="home/gems.js"></script>
+<script>
+(function () {
+  HL.inject(document);
+  document.querySelectorAll('.tile[data-fig]').forEach(function (tile) {
+    var f = window.FIGS[tile.dataset.fig];
+    if (!f) return;
+    var stage = tile.querySelector('.fig'), out = tile.querySelector('.read');
+    stage.setAttribute('data-hairline', f.name);
+    stage.setAttribute('role', 'img');
+    stage.setAttribute('aria-label', f.means);
+    var svg = HL.mk('svg', { viewBox: '0 0 400 320', 'aria-hidden': 'true' }, stage);
+    var text = null;
+    var read = {};
+    Object.defineProperty(read, 'textContent', {
+      get: function () { return text; },
+      set: function (v) { text = v == null ? '' : String(v); out.textContent = text; }
+    });
+    try {
+      f.mount({ stage: stage, svg: svg, read: read }, f.range[1]);
+      if (text === null) read.textContent = 'rest';
+    } catch (e) { console.error(f.name, e); }
+  });
+})();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(function () {});
 }
