@@ -22,8 +22,14 @@
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sans: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", sans-serif;
 }
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --ground: #08090a; --sunk: #0f1012; --ink: #d0d6e0; --muted: #8a8c95;
+  --edge: #5b5d64; --mid: #3e3e44; --line: #29292d; --red: #ff5a6e;
+}
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme=light]) {
     color-scheme: dark;
     --ground: #08090a; --sunk: #0f1012; --ink: #d0d6e0; --muted: #8a8c95;
     --edge: #5b5d64; --mid: #3e3e44; --line: #29292d; --red: #ff5a6e;
@@ -83,3 +89,15 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 0ms !important; animation-duration: 0ms !important; }
 }
+
+/* Appearance switch (common/theme.js): Auto / Light / Dark, 44px targets, hairline segments */
+.fg-theme { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
+.fg-theme .fg-opt {
+  min-height: 44px; min-width: 76px; border-radius: 0; margin-left: -1px;
+  color: var(--muted); border-color: var(--line);
+}
+.fg-theme .fg-opt:nth-of-type(1) { margin-left: 0; border-radius: 10px 0 0 10px; }
+.fg-theme .fg-opt:nth-of-type(3) { border-radius: 0 10px 10px 0; }
+.fg-theme .fg-opt.on { background: var(--ink); color: var(--ground); border-color: var(--ink); position: relative; z-index: 1; }
+.fg-theme-hint { flex-basis: 100%; margin-top: 6px; }
+.panel .fg-theme { justify-content: center; }

@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
+<script src="../common/theme.js"></script>
 <link rel="stylesheet" href="../common/hairline.css">
 <link rel="stylesheet" href="../common/cards.css">
 <link rel="stylesheet" href="solitaire.css">
@@ -34,6 +35,8 @@
     <h2>Settings</h2>
     <label class="row"><input type="checkbox" id="opt-draw3"> Draw 3 cards (instead of 1)</label>
     <p class="stats">Games played: <b id="st-played">0</b><br>Games won: <b id="st-won">0</b></p>
+    <div class="seg-label">Appearance</div>
+    <div data-theme-switch></div>
     <div class="actions">
       <button class="btn" id="btn-reset-stats">Reset stats</button>
       <button class="btn primary" id="btn-close-settings">Close</button>

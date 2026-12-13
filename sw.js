@@ -1,5 +1,5 @@
 // Service worker: precache everything, serve cache-first. Bump VERSION on any change.
-const VERSION = 'v7';
+const VERSION = 'v9';
 const CACHE = 'family-games-' + VERSION;
 const FILES = [
   './',
@@ -15,6 +15,7 @@ const FILES = [
   'common/hairline-kernel.js',
   'common/hairline.css',
   'common/motion.js',
+  'common/theme.js',
   'cribbage/cribbage.css',
   'cribbage/cribbage.js',
   'cribbage/',

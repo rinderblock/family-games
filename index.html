@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="common/theme.js"></script>
 <link rel="stylesheet" href="common/hairline.css">
 <style>
   * { box-sizing: border-box; }
@@ -25,6 +26,9 @@
   main { max-width: 960px; margin: 0 auto; }
   header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 4px 2px 22px; }
   h1 { font-size: 1.9rem; font-weight: 600; letter-spacing: -.02em; margin: 0; }
+  .appearance { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin: -8px 2px 22px; }
+  .appearance .fg-theme-hint { display: none; }
+  .appearance .fg-theme .fg-opt { margin-left: -1px; }
   header .hl-label { white-space: nowrap; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
   .tile {
@@ -57,6 +61,7 @@
     <h1>Family Games</h1>
     <span class="hl-label">no ads &middot; just play</span>
   </header>
+  <div class="appearance"><span class="hl-label">Appearance</span><div data-theme-switch></div></div>
   <div class="grid">
     <a class="tile" href="solitaire/" data-fig="solitaire"><span class="tag hl-label num">01</span><span class="tag hl-label read"></span><div class="fig"></div><div class="foot"><span class="name">Solitaire</span><span class="hl-label kind">cards &middot; 1p</span></div></a>
     <a class="tile" href="hearts/" data-fig="hearts"><span class="tag hl-label num">02</span><span class="tag hl-label read"></span><div class="fig"></div><div class="foot"><span class="name">Hearts</span><span class="hl-label kind">cards &middot; 4p</span></div></a>

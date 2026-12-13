@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
+<script src="../common/theme.js"></script>
 <link rel="stylesheet" href="../common/hairline.css">
 <link rel="stylesheet" href="dice.css">
 </head>
@@ -43,6 +44,8 @@
     <p class="note" id="set-note">Changing the number of players starts a new game.</p>
     <div id="names"></div>
     <p class="stats" id="set-stats">Games played: <b id="st-played">0</b><br>Best score: <b id="st-best">0</b></p>
+    <div class="seg-label">Appearance</div>
+    <div data-theme-switch></div>
     <div class="actions">
       <button class="btn dark" id="btn-reset-stats">Reset stats</button>
       <button class="btn dark primary" id="btn-close-settings">Close</button>

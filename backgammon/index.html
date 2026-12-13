@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
+<script src="../common/theme.js"></script>
 <link rel="stylesheet" href="../common/hairline.css">
 <link rel="stylesheet" href="backgammon.css">
 </head>
@@ -61,6 +62,8 @@
     <div class="seg" id="seg-cube"></div>
     <p class="note">Either side may double the stakes before rolling.</p>
     <p class="stats">Single games &mdash; You <b id="st-w">0</b> : <b id="st-l">0</b> Computer<br>Matches &mdash; You <b id="st-mw">0</b> : <b id="st-ml">0</b> Computer</p>
+    <div class="seg-label">Appearance</div>
+    <div data-theme-switch></div>
     <div class="actions">
       <button class="btn dark" id="btn-reset-stats">Reset stats</button>
       <button class="btn dark primary" id="btn-close-settings">Close</button>

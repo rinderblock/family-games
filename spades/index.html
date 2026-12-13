@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
+<script src="../common/theme.js"></script>
 <link rel="stylesheet" href="../common/hairline.css">
 <link rel="stylesheet" href="../common/cards.css">
 <link rel="stylesheet" href="spades.css">
@@ -68,6 +69,8 @@
     <div class="seg-label">Blind Nil (when your team is behind by 100+)</div>
     <div class="seg" id="seg-blind"><button data-v="0">Off</button><button data-v="1">On</button></div>
     <p class="stats">Games played: <b id="st-played">0</b><br>Games won: <b id="st-won">0</b></p>
+    <div class="seg-label">Appearance</div>
+    <div data-theme-switch></div>
     <div class="actions">
       <button class="btn" id="btn-reset-stats">Reset stats</button>
       <button class="btn primary" id="btn-close-settings">Close</button>
