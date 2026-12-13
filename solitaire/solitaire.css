@@ -1,0 +1,87 @@
+:root { --cw: 100px; --felt: #1f6f4a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--felt); }
+body {
+  position: fixed; inset: 0; display: flex; flex-direction: column;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; color: #fff;
+  -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation;
+}
+[hidden] { display: none !important; }
+
+/* Toolbar */
+#toolbar {
+  display: flex; align-items: center; gap: 8px; flex: none;
+  padding: calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 6px calc(10px + env(safe-area-inset-left));
+  background: rgba(0,0,0,.28); white-space: nowrap;
+}
+.btn {
+  font: inherit; font-size: 15px; font-weight: 600; color: #fff; text-decoration: none; cursor: pointer;
+  min-height: 38px; padding: 0 14px; display: inline-flex; align-items: center;
+  border: 0; border-radius: 10px; background: rgba(255,255,255,.18);
+}
+.btn:active { background: rgba(255,255,255,.35); }
+.btn:disabled { opacity: .4; }
+.btn.accent { background: #f0b429; color: #222; }
+.btn.dark { background: #e6e6e6; color: #222; }
+.btn.primary { background: #1f6f4a; color: #fff; }
+.spacer { flex: 1; }
+.info { font-size: 14px; opacity: .9; }
+.info b { font-variant-numeric: tabular-nums; }
+
+/* Board */
+#wrap {
+  flex: 1; min-height: 0; position: relative;
+  padding: 10px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+}
+#board { position: relative; width: 100%; height: 100%; touch-action: none; }
+.slot {
+  position: absolute; left: 0; top: 0; z-index: 0; width: var(--cw); height: calc(var(--cw) * 1.4);
+  border: 2px solid rgba(255,255,255,.25); border-radius: calc(var(--cw) * .08);
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(255,255,255,.35); font-size: calc(var(--cw) * .4);
+}
+.slot.stock { border-style: dashed; }
+
+/* Cards */
+.card {
+  position: absolute; left: 0; top: 0; width: var(--cw); height: calc(var(--cw) * 1.4);
+  border-radius: calc(var(--cw) * .08); background: #fff; border: 1px solid #b8b8b8;
+  box-shadow: 0 1px 3px rgba(0,0,0,.45); font-size: calc(var(--cw) * .27); font-weight: 600;
+  transition: transform .16s ease; will-change: transform; overflow: hidden;
+}
+.card.red { color: #c8102e; }
+.card.black { color: #15151a; }
+.card .idx { position: absolute; left: .22em; top: .1em; line-height: 1.1; white-space: nowrap; }
+.card .pip { position: absolute; left: 0; right: 0; top: 38%; text-align: center; font-size: 2em; line-height: 1.2; }
+.card.down {
+  color: transparent; border: calc(var(--cw) * .04) solid #fff;
+  background: repeating-linear-gradient(45deg, #2a5db0 0 6px, #234e96 6px 12px);
+}
+.card.down > * { display: none; }
+.card.dragging { transition: none; box-shadow: 0 6px 14px rgba(0,0,0,.5); }
+#board.notrans .card { transition: none; }
+.card.nope { animation: nope .3s; }
+@keyframes nope { 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
+
+/* Overlays */
+.overlay {
+  position: fixed; inset: 0; z-index: 5000; background: rgba(0,0,0,.55);
+  display: flex; align-items: center; justify-content: center;
+}
+.panel {
+  background: #fff; color: #222; border-radius: 18px; padding: 24px 28px; width: min(90vw, 380px);
+  box-shadow: 0 10px 40px rgba(0,0,0,.5); position: relative; z-index: 1; text-align: center;
+}
+.panel h2 { margin: 0 0 14px; }
+.row { display: flex; align-items: center; gap: 10px; font-size: 17px; text-align: left; }
+.row input { width: 22px; height: 22px; }
+.stats { line-height: 1.7; }
+.actions { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+
+.confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.confetti span {
+  position: absolute; top: -30px; width: 10px; height: 14px; border-radius: 2px;
+  animation: fall linear infinite;
+}
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Family Games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Family Games">
+<meta name="theme-color" content="#1f6f4a">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    background: radial-gradient(circle at 50% 0%, #2b8a5f, #1f6f4a 60%, #17543a);
+    background-attachment: fixed; color: #fff;
+    padding: calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right))
+             calc(24px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+    -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation;
+  }
+  main { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 2.4rem; text-align: center; margin: 12px 0 6px; letter-spacing: .5px; }
+  p.sub { text-align: center; margin: 0 0 32px; opacity: .8; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+  .tile {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    aspect-ratio: 1 / 1; border-radius: 24px; background: #fff; color: #1a1a1a; text-decoration: none;
+    box-shadow: 0 6px 18px rgba(0,0,0,.3); position: relative; transition: transform .12s;
+  }
+  a.tile:active { transform: scale(.97); }
+  .tile .glyph { font-size: 4.5rem; line-height: 1; }
+  .tile .name { font-size: 1.5rem; font-weight: 700; }
+  .tile.red .glyph { color: #c8102e; }
+  .tile.off { background: rgba(255,255,255,.18); color: rgba(255,255,255,.75); box-shadow: none; cursor: default; }
+  .badge { font-size: .8rem; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: rgba(0,0,0,.25); }
+  .tile:not(.off) .badge { background: #1f6f4a; color: #fff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Family Games</h1>
+  <p class="sub">No ads. Just play.</p>
+  <div class="grid">
+    <a class="tile" href="solitaire/"><span class="glyph">&#9824;</span><span class="name">Solitaire</span><span class="badge">Play</span></a>
+    <div class="tile off red" aria-disabled="true"><span class="glyph">&#9829;</span><span class="name">Hearts</span><span class="badge">Coming soon</span></div>
+    <div class="tile off" aria-disabled="true"><span class="glyph">&#9856;</span><span class="name">Dice</span><span class="badge">Coming soon</span></div>
+  </div>
+</main>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(function () {});
+}
+</script>
+</body>
+</html>
