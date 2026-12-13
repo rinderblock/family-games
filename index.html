@@ -33,7 +33,7 @@
     overflow: hidden; transition: border-color 260ms var(--ease);
   }
   .tile:hover, .tile:active { border-color: var(--edge); }
-  .tile .fig { width: 100%; }
+  .tile .fig { width: 100%; aspect-ratio: 5 / 4; }
   .tile .tag { position: absolute; top: 12px; z-index: 1; pointer-events: none; }
   .tile .num { left: 14px; }
   .tile .read { right: 14px; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -71,41 +71,34 @@
 </main>
 <script src="common/hairline-kernel.js"></script>
 <script>
-/* Figures register themselves with hairline({ name, mount, range, ... }); the tiles mount them. */
-window.FIGS = {};
-window.hairline = function (f) { window.FIGS[f.name] = f; };
-</script>
-<script src="home/solitaire.js"></script>
-<script src="home/hearts.js"></script>
-<script src="home/spades.js"></script>
-<script src="home/tienlen.js"></script>
-<script src="home/cribbage.js"></script>
-<script src="home/backgammon.js"></script>
-<script src="home/dice.js"></script>
-<script src="home/sudoku.js"></script>
-<script src="home/gems.js"></script>
-<script>
+/* Each figure file is loaded into its own function scope, so their top-level consts don't collide. */
 (function () {
+  var names = ['solitaire','hearts','spades','tienlen','cribbage','backgammon','dice','sudoku','gems'];
   HL.inject(document);
-  document.querySelectorAll('.tile[data-fig]').forEach(function (tile) {
-    var f = window.FIGS[tile.dataset.fig];
-    if (!f) return;
+  names.forEach(function (n) {
+    var tile = document.querySelector('.tile[data-fig="' + n + '"]');
+    fetch('home/' + n + '.js').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (src) {
+        var f = null;
+        new Function('HL', 'hairline', src)(HL, function (fig) { f = fig; });
+        if (f) mountTile(tile, f);
+      })
+      .catch(function (e) { console.warn('figure ' + n + ':', e); });
+  });
+  function mountTile(tile, f) {
     var stage = tile.querySelector('.fig'), out = tile.querySelector('.read');
     stage.setAttribute('data-hairline', f.name);
     stage.setAttribute('role', 'img');
     stage.setAttribute('aria-label', f.means);
     var svg = HL.mk('svg', { viewBox: '0 0 400 320', 'aria-hidden': 'true' }, stage);
-    var text = null;
-    var read = {};
+    var text = null, read = {};
     Object.defineProperty(read, 'textContent', {
       get: function () { return text; },
       set: function (v) { text = v == null ? '' : String(v); out.textContent = text; }
     });
-    try {
-      f.mount({ stage: stage, svg: svg, read: read }, f.range[1]);
-      if (text === null) read.textContent = 'rest';
-    } catch (e) { console.error(f.name, e); }
-  });
+    f.mount({ stage: stage, svg: svg, read: read }, f.range[1]);
+    if (text === null) read.textContent = 'rest';
+  }
 })();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(function () {});

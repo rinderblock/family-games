@@ -1,5 +1,5 @@
 // Service worker: precache everything, serve cache-first. Bump VERSION on any change.
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = 'family-games-' + VERSION;
 const FILES = [
   './',
@@ -12,6 +12,8 @@ const FILES = [
   'backgammon/index.html',
   'common/cards.css',
   'common/cards.js',
+  'common/hairline-kernel.js',
+  'common/hairline.css',
   'cribbage/cribbage.css',
   'cribbage/cribbage.js',
   'cribbage/',
@@ -28,6 +30,15 @@ const FILES = [
   'hearts/hearts.js',
   'hearts/',
   'hearts/index.html',
+  'home/backgammon.js',
+  'home/cribbage.js',
+  'home/dice.js',
+  'home/gems.js',
+  'home/hearts.js',
+  'home/solitaire.js',
+  'home/spades.js',
+  'home/sudoku.js',
+  'home/tienlen.js',
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
