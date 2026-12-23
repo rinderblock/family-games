@@ -1,5 +1,5 @@
 // Service worker: precache everything, serve cache-first. Bump VERSION on any change.
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = 'family-games-' + VERSION;
 const FILES = [
   './',
@@ -37,6 +37,7 @@ const FILES = [
   'home/dice.js',
   'home/gems.js',
   'home/hearts.js',
+  'home/maze.js',
   'home/solitaire.js',
   'home/spades.js',
   'home/sudoku.js',
@@ -44,6 +45,10 @@ const FILES = [
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
+  'maze/',
+  'maze/index.html',
+  'maze/maze.css',
+  'maze/maze.js',
   'setup/',
   'setup/index.html',
   'solitaire/',

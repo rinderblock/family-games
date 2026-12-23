@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hedge Maze - Family Games</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Family Games">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script src="../common/theme.js"></script>
+<link rel="stylesheet" href="../common/hairline.css">
+<link rel="stylesheet" href="maze.css">
+</head>
+<body>
+<header id="toolbar" class="hl-bar">
+  <a class="btn" href="../">Home</a>
+  <button class="btn" id="btn-levels">Levels</button>
+  <button class="btn" id="btn-pause">Pause</button>
+  <button class="btn" id="btn-settings" aria-label="Settings">Settings</button>
+  <span class="spacer"></span>
+  <span class="info" id="info"></span>
+</header>
+
+<main id="game" class="port">
+  <section id="hud" aria-live="polite">
+    <div class="stat"><span class="lab">Level</span><b id="h-level">1</b></div>
+    <div class="stat"><span class="lab">Berries</span><b id="h-berries">0</b></div>
+    <div class="stat"><span class="lab">Lives</span><span id="h-lives"></span></div>
+    <div class="stat"><span class="lab">Score</span><b id="h-score">0</b></div>
+  </section>
+  <section id="stage">
+    <svg id="maze" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 11" role="img" aria-label="Hedge maze"></svg>
+    <div id="toast" hidden><div id="toast-big"></div><div id="toast-small" class="hl-label"></div></div>
+  </section>
+</main>
+
+<div class="overlay" id="menu" hidden>
+  <div class="panel">
+    <h2>Hedge Maze</h2>
+    <p class="note">Swipe to steer the hedgehog along the garden paths and eat every berry. Foxes patrol the hedges. Find an acorn and they curl up asleep for a while. Bump a sleeping fox to send it home.</p>
+    <div class="stack">
+      <button class="btn dark primary big" id="btn-continue">Continue</button>
+      <button class="btn dark big" id="btn-play">Play level 1</button>
+      <button class="btn dark big" id="btn-menu-levels">Levels</button>
+      <button class="btn dark big" id="btn-restart">Restart this level</button>
+    </div>
+    <p class="stats" id="menu-best"></p>
+  </div>
+</div>
+
+<div class="overlay" id="levels" hidden>
+  <div class="panel wide">
+    <h2>Choose a level</h2>
+    <p class="stats" id="lvl-total"></p>
+    <div id="level-grid"></div>
+    <div class="actions"><button class="btn dark" id="btn-levels-back">Back</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="settings" hidden>
+  <div class="panel">
+    <h2>Settings</h2>
+    <div class="row"><span>Sound</span><button class="btn dark toggle" id="set-sound">Off</button></div>
+    <div class="row"><span>Saved stars</span><button class="btn dark" id="btn-reset-prog">Reset progress</button></div>
+    <div class="seg-label">Appearance</div>
+    <div data-theme-switch></div>
+    <div class="actions"><button class="btn dark primary" id="btn-close-settings">Close</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="over" hidden>
+  <div class="panel">
+    <h2 id="end-title">Level complete!</h2>
+    <div id="end-stars"></div>
+    <p id="end-sub" class="note"></p>
+    <div class="actions">
+      <button class="btn dark" id="btn-over-levels">Levels</button>
+      <button class="btn dark" id="btn-retry">Retry level</button>
+      <button class="btn dark primary" id="btn-next">Next level</button>
+    </div>
+  </div>
+</div>
+
+<script src="../common/motion.js"></script>
+<script src="maze.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('../sw.js').catch(function () {});
+}
+</script>
+</body>
+</html>

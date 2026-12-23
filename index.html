@@ -72,13 +72,14 @@
     <a class="tile" href="dice/" data-fig="dice"><span class="tag hl-label num">07</span><span class="tag hl-label read"></span><div class="fig"></div><div class="foot"><span class="name">Five Dice</span><span class="hl-label kind">dice &middot; 1&ndash;4p</span></div></a>
     <a class="tile" href="sudoku/" data-fig="sudoku"><span class="tag hl-label num">08</span><span class="tag hl-label read"></span><div class="fig"></div><div class="foot"><span class="name">Sudoku</span><span class="hl-label kind">puzzle &middot; 1p</span></div></a>
     <a class="tile" href="gems/" data-fig="gems"><span class="tag hl-label num">09</span><span class="tag hl-label read"></span><div class="fig"></div><div class="foot"><span class="name">Gem Swap</span><span class="hl-label kind">puzzle &middot; 1p</span></div></a>
+    <a class="tile" href="maze/" data-fig="maze"><span class="tag hl-label num">10</span><span class="tag hl-label read"></span><div class="fig"></div><div class="foot"><span class="name">Hedge Maze</span><span class="hl-label kind">arcade &middot; 1p</span></div></a>
   </div>
 </main>
 <script src="common/hairline-kernel.js"></script>
 <script>
 /* Each figure file is loaded into its own function scope, so their top-level consts don't collide. */
 (function () {
-  var names = ['solitaire','hearts','spades','tienlen','cribbage','backgammon','dice','sudoku','gems'];
+  var names = ['solitaire','hearts','spades','tienlen','cribbage','backgammon','dice','sudoku','gems','maze'];
   HL.inject(document);
   names.forEach(function (n) {
     var tile = document.querySelector('.tile[data-fig="' + n + '"]');
