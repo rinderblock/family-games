@@ -10,6 +10,9 @@ var CribCore = (function () {
   function word(n) { return n < WORDS.length ? WORDS[n] : String(n); }
   function cv(id) { var r = rankOf(id); return r === 14 ? 1 : (r >= 11 ? 10 : r); }   // counting value
   function cr(id) { var r = rankOf(id); return r === 14 ? 1 : r; }                    // run rank (ace low)
+  // Sort a hand for display: grouped by suit (spades, hearts, clubs, diamonds), ace low to king.
+  var SUITS = [0, 1, 3, 2];
+  function sortHand(h) { return h.sort(function (a, b) { return SUITS[suitOf(a)] - SUITS[suitOf(b)] || cr(a) - cr(b); }); }
 
   // ---------- hand scoring (the show) ----------
   // cards: the 4 hand cards (crib: the 4 crib cards). Returns {total, items:[{pts,text,cards,run}]}.
@@ -88,7 +91,7 @@ var CribCore = (function () {
   }
   function deal(S, rng) {
     var d = C.shuffle(C.newDeck(), rng);
-    S.hands = [C.sortHand(d.slice(0, 6)), C.sortHand(d.slice(6, 12))];
+    S.hands = [sortHand(d.slice(0, 6)), sortHand(d.slice(6, 12))];
     S.deck = d.slice(12);
     S.played = [[], []]; S.crib = []; S.starter = -1; S.discarded = [false, false];
     S.play = null; S.show = null; S.goBy = -1; S.ev = null; S.phase = 'discard';
@@ -173,7 +176,7 @@ var CribCore = (function () {
   // ---------- the show ----------
   function showInfo(S) {
     var st = S.show.stage, owner = st === 0 ? nonDealer(S) : S.dealer, isCrib = st === 2;
-    var cards = C.sortHand((isCrib ? S.crib : S.played[owner]).slice());
+    var cards = sortHand((isCrib ? S.crib : S.played[owner]).slice());
     return { stage: st, owner: owner, isCrib: isCrib, cards: cards, res: scoreHand(cards, S.starter, isCrib) };
   }
   function awardShow(S, rng) {

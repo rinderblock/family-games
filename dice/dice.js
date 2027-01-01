@@ -71,8 +71,99 @@ var FiveDice = (function () {
   }
   function isFull(card) { return card.s.every(function (v) { return v !== null; }); }
 
+  /* ---------- computer player (pure; same dice as everyone, no peeking) ----------
+     A box is worth its points minus what that box usually earns (BASE), so the computer doesn't
+     spend Chance or Five of a Kind cheaply. Upper boxes lean toward 3 of each face while the
+     63 bonus is still in reach. Holds are chosen by exact expectation over every reroll. */
+  var BASE = [2.1, 5.3, 8.6, 12.2, 15.7, 19.2, 21.7, 13.1, 22.6, 29.5, 32.7, 16.9, 22.0];
+  var P6 = [1, 6, 36, 216, 1296, 7776]; // dice are kept as counts packed base 6: key adds like counts
+  function keyOf(d) { var k = 0; for (var i = 0; i < d.length; i++) k += P6[d[i] - 1]; return k; }
+  var MS = (function () { // every multiset of k dice (k = 0..5) with its probability
+    var out = [[], [], [], [], [], []], fact = [1, 1, 2, 6, 24, 120];
+    function walk(k, from, d) {
+      if (d.length === k) {
+        var c = counts(d), m = fact[k];
+        for (var f = 1; f <= 6; f++) m /= fact[c[f]];
+        out[k].push({ key: keyOf(d), d: d.slice(), p: m / Math.pow(6, k) });
+        return;
+      }
+      for (var v = from; v <= 6; v++) { d.push(v); walk(k, v, d); d.pop(); }
+    }
+    for (var k = 0; k <= 5; k++) walk(k, 1, []);
+    return out;
+  })();
+
+  function boxValue(card, cat, dice, joker, up, live) {
+    var pts = score(cat, dice, joker), v = pts - BASE[cat];
+    if (cat < 6 && live) {
+      v += (pts - 3 * (cat + 1)) * 0.6;
+      if (up < BONUS_AT && up + pts >= BONUS_AT) v += 10;
+    }
+    return v;
+  }
+  function context(card) {
+    var up = 0, room = 0;
+    for (var i = 0; i < 6; i++) { if (card.s[i] === null) room += 5 * (i + 1); else up += card.s[i]; }
+    return { up: up, live: up < BONUS_AT && up + room >= BONUS_AT };
+  }
+  function bestBox(card, dice, ctx) {
+    var ok = allowed(card, dice), joker = jokerActive(card, dice), best = -1, bv = -Infinity;
+    for (var i = 0; i < ok.length; i++) {
+      var v = boxValue(card, ok[i], dice, joker, ctx.up, ctx.live);
+      if (v > bv) { bv = v; best = ok[i]; }
+    }
+    if (joker && card.s[FIVE] === 50) bv += EXTRA;
+    return { cat: best, v: bv };
+  }
+
+  // Expected-value tables for one card: E(r)(held key, dice left to roll).
+  function planner(card) {
+    var ctx = context(card), V0 = {}, E0 = {}, V1 = {}, E1 = {};
+    MS[5].forEach(function (m) { V0[m.key] = bestBox(card, m.d, ctx).v; });
+    function e0(h, k) {
+      if (E0[h] === undefined) { var s = 0, L = MS[k]; for (var i = 0; i < L.length; i++) s += L[i].p * V0[h + L[i].key]; E0[h] = s; }
+      return E0[h];
+    }
+    function v1(key) { // best hold from a full five with one roll left
+      if (V1[key] === undefined) {
+        var c = [], x = key, f, best = -Infinity;
+        for (f = 0; f < 6; f++) { c.push(x % 6); x = Math.floor(x / 6); }
+        (function sub(f, h, n) {
+          if (f === 6) { var v = e0(h, 5 - n); if (v > best) best = v; return; }
+          for (var t = 0; t <= c[f]; t++) sub(f + 1, h + t * P6[f], n + t);
+        })(0, 0, 0);
+        V1[key] = best;
+      }
+      return V1[key];
+    }
+    function e1(h, k) {
+      if (E1[h] === undefined) { var s = 0, L = MS[k]; for (var i = 0; i < L.length; i++) s += L[i].p * v1(h + L[i].key); E1[h] = s; }
+      return E1[h];
+    }
+    return { ctx: ctx, e: function (r, h, k) { return r >= 2 ? e1(h, k) : e0(h, k); } };
+  }
+
+  // Which dice to hold with rollsLeft rolls still to come. All true = stop and score now.
+  function cpuHold(card, dice, rollsLeft) {
+    var all = [true, true, true, true, true];
+    if (rollsLeft <= 0) return all;
+    var P = planner(card), best = null, bv = -Infinity, seen = {};
+    for (var n = 5; n >= 0; n--) for (var m = 0; m < 32; m++) { // fuller holds first, so ties keep dice
+      var held = [], bits = 0, h = 0;
+      for (var i = 0; i < 5; i++) if (m & (1 << i)) { bits++; h += P6[dice[i] - 1]; held.push(true); } else held.push(false);
+      if (bits !== n || seen[h]) continue;
+      seen[h] = 1;
+      var v = P.e(rollsLeft, h, 5 - n);
+      if (v > bv + 1e-9) { bv = v; best = held; }
+    }
+    return best || all;
+  }
+  // Which box the computer scores these dice in.
+  function cpuPick(card, dice) { return bestBox(card, dice, context(card)).cat; }
+
   return { CATS: CATS, BONUS_AT: BONUS_AT, BONUS: BONUS, EXTRA: EXTRA, newCard: newCard, score: score, allowed: allowed,
-           apply: apply, totals: totals, isFull: isFull, isFive: isFive, jokerActive: jokerActive };
+           apply: apply, totals: totals, isFull: isFull, isFive: isFive, jokerActive: jokerActive,
+           cpuHold: cpuHold, cpuPick: cpuPick };
 })();
 
 (function () {
@@ -89,12 +180,23 @@ var FiveDice = (function () {
 
   var settings = load(KEY_SET, null);
   if (!settings || !(settings.n >= 1 && settings.n <= 4) || !Array.isArray(settings.names)) settings = { n: 1, names: [] };
+  settings.cpu = !!settings.cpu; // settings.n counts people; the computer, when on, sits after them
+  if (settings.cpu && settings.n > 3) settings.n = 3;
   var stats = load(KEY_STATS, { played: 0, best: 0 });
-  var S = null, busy = false, timer = null, pendingN = settings.n, mode = 'settings';
+  var S = null, busy = false, timer = null, cpuTimer = null, pendingN = settings.n, pendingCpu = settings.cpu, mode = 'settings';
   var M = typeof Motion !== 'undefined' ? Motion : null;
   var lastKey = null, justScored = null, overShown = false;
 
-  function pname(i) { var n = (settings.names[i] || '').trim(); return n || 'Player ' + (i + 1); }
+  function isCpu(i) { return !!(S && S.cpu && S.cpu[i]); }
+  function cpuTurn() { return !S.over && isCpu(S.cur); }
+  function people(g) { return g.cpu.filter(function (c) { return !c; }).length; }
+  function hasCpu(g) { return g.cpu.indexOf(true) >= 0; }
+  function pname(i) {
+    if (isCpu(i)) return 'Computer';
+    var n = (settings.names[i] || '').trim();
+    return n || (S && S.n === 2 && hasCpu(S) ? 'You' : 'Player ' + (i + 1));
+  }
+  function whose(name) { return name === 'You' ? 'Your' : name + "'s"; }
 
   function randDie() {
     var b = new Uint8Array(1);
@@ -102,10 +204,16 @@ var FiveDice = (function () {
     return (b[0] % 6) + 1;
   }
 
-  function fresh(n) {
-    var cards = [];
-    for (var i = 0; i < n; i++) cards.push(F.newCard());
-    return { n: n, cards: cards, cur: 0, dice: [0, 0, 0, 0, 0], held: [false, false, false, false, false], rollsLeft: 3, over: false, undo: null, newBest: false, results: null };
+  function fresh(h, cpu) {
+    var n = h + (cpu ? 1 : 0), cards = [], seats = [];
+    for (var i = 0; i < n; i++) { cards.push(F.newCard()); seats.push(!!cpu && i === h); }
+    return { n: n, cards: cards, cpu: seats, cur: 0, dice: [0, 0, 0, 0, 0], held: [false, false, false, false, false], rollsLeft: 3, over: false, undo: null, newBest: false, results: null };
+  }
+  // Which seats are the computer. Older saves have none: everyone is a person.
+  function fixCpu(g) {
+    var ok = Array.isArray(g.cpu) && g.cpu.length === g.n && g.cpu.every(function (c) { return typeof c === 'boolean'; }) && g.cpu.indexOf(false) >= 0;
+    if (!ok) { g.cpu = []; for (var i = 0; i < g.n; i++) g.cpu.push(false); g.cpuDone = false; }
+    return g;
   }
   function valid(g) {
     return g && g.n >= 1 && g.n <= 4 && Array.isArray(g.cards) && g.cards.length === g.n && g.cur >= 0 && g.cur < g.n &&
@@ -114,28 +222,32 @@ var FiveDice = (function () {
   }
   function save() { store(KEY_GAME, S); }
 
-  function newGame(n) {
+  function newGame(h, cpu) {
     if (timer) { clearTimeout(timer); timer = null; }
+    if (cpuTimer) { clearTimeout(cpuTimer); cpuTimer = null; }
     busy = false;
-    settings.n = n; store(KEY_SET, settings);
-    S = fresh(n); viewP = null; save();
+    settings.n = h; settings.cpu = !!cpu; store(KEY_SET, settings);
+    S = fresh(h, cpu); viewP = null; save();
     $('over').hidden = true;
     renderAll();
   }
 
   function rolled() { return S.rollsLeft < 3; }
-  function canAct() { return !busy && !S.over; }
+  function canAct() { return !busy && !S.over && !isCpu(S.cur); } // people can't act on the computer's turn
 
   /* ---------- actions ---------- */
-  function roll() {
-    if (!canAct() || S.rollsLeft <= 0) return;
+  function rollDice(then) {
     var rolling = [];
     for (var i = 0; i < 5; i++) if (!S.held[i]) { S.dice[i] = randDie(); rolling.push(i); }
     S.rollsLeft--; S.undo = null; save();
     busy = true; renderControls();
     var ms = toss(rolling);
     renderDice();
-    timer = setTimeout(function () { timer = null; busy = false; renderAll(); }, ms);
+    timer = setTimeout(function () { timer = null; busy = false; renderAll(); if (then) then(); }, ms);
+  }
+  function roll() {
+    if (!canAct() || S.rollsLeft <= 0) return;
+    S.note = null; rollDice();
   }
 
   function toggleHold(i) {
@@ -150,14 +262,64 @@ var FiveDice = (function () {
     justScored = { p: S.cur, cat: cat };
     var snap = JSON.parse(JSON.stringify(S)); snap.undo = null;
     F.apply(card, cat, S.dice);
-    if (S.cards.every(F.isFull)) {
-      finish();
-    } else {
-      S.undo = snap;
-      S.cur = (S.cur + 1) % S.n; viewP = null;
-      S.dice = [0, 0, 0, 0, 0]; S.held = [false, false, false, false, false]; S.rollsLeft = 3;
+    S.note = null;
+    advance();
+    if (!S.over) S.undo = snap;
+    save(); renderAll(); kickCpu();
+  }
+
+  // After a score: end the game, or hand the dice to the next seat.
+  function advance() {
+    if (S.cards.every(F.isFull)) { finish(); return; }
+    S.cur = (S.cur + 1) % S.n; viewP = null;
+    S.dice = [0, 0, 0, 0, 0]; S.held = [false, false, false, false, false]; S.rollsLeft = 3;
+  }
+
+  /* ---------- the computer's turn ----------
+     Roll, look, hold, roll again, then score; each step is saved, so a reload picks up where it was.
+     S.cpuDone: it has scored and the box is being shown; next step passes the dice on. */
+  function pause(long) { var r = !M || M.reduced(); return long ? (r ? 1100 : 1400) : (r ? 700 : 900); }
+  function later(fn, ms) { cpuTimer = setTimeout(function () { cpuTimer = null; fn(); }, ms); }
+  function kickCpu() {
+    if (cpuTimer || busy || !S || !cpuTurn() || !$('settings').hidden) return;
+    later(cpuStep, S.rollsLeft === 3 && !S.cpuDone ? 800 : 500);
+  }
+  function keptText(held) {
+    var v = [];
+    for (var i = 0; i < 5; i++) if (held[i]) v.push(S.dice[i]);
+    if (!v.length) return 'Computer rolls all five again.';
+    v.sort();
+    if (v.every(function (x) { return x === v[0]; })) return 'Computer kept the ' + v[0] + (v.length > 1 ? 's.' : '.');
+    return 'Computer kept ' + v.slice(0, -1).join(', ') + ' and ' + v[v.length - 1] + '.';
+  }
+  function cpuStep() {
+    if (!S || busy || !cpuTurn()) return;
+    if (!$('settings').hidden) return; // waits while the dialog is open; closing it starts again
+    var card = S.cards[S.cur];
+    if (S.cpuDone) {
+      S.cpuDone = false; S.cpuCat = null; advance(); S.undo = null;
+      save(); renderAll(); kickCpu(); return;
     }
+    if (S.rollsLeft === 3) {
+      S.held = [false, false, false, false, false]; S.note = 'Computer is rolling.';
+      rollDice(function () { later(cpuStep, pause()); });
+      return;
+    }
+    if (S.rollsLeft > 0) {
+      var held = F.cpuHold(card, S.dice, S.rollsLeft);
+      if (!held.every(Boolean)) {
+        S.held = held; S.note = keptText(held); save(); renderAll();
+        later(function () { if (cpuTurn() && !busy && $('settings').hidden) rollDice(function () { later(cpuStep, pause()); }); }, pause(true));
+        return;
+      }
+    }
+    var cat = F.cpuPick(card, S.dice), extra = F.jokerActive(card, S.dice) && card.s[11] === 50;
+    var pts = F.apply(card, cat, S.dice);
+    S.held = [false, false, false, false, false]; S.cpuDone = true; S.cpuCat = cat; S.undo = null;
+    S.note = 'Computer scored ' + pts + ' in ' + F.CATS[cat].label + (extra ? ', plus the 100 bonus.' : '.');
+    justScored = { p: S.cur, cat: cat }; viewP = null;
     save(); renderAll();
+    later(cpuStep, pause(true) + 400);
   }
 
   function undo() {
@@ -167,8 +329,9 @@ var FiveDice = (function () {
 
   function finish() {
     S.over = true; S.undo = null;
-    S.results = S.cards.map(function (c, i) { return { name: pname(i), score: F.totals(c).grand }; });
-    var top = Math.max.apply(null, S.results.map(function (r) { return r.score; }));
+    S.results = S.cards.map(function (c, i) { return { name: pname(i), score: F.totals(c).grand, cpu: isCpu(i) }; });
+    // personal best counts people only
+    var top = Math.max.apply(null, S.results.filter(function (r) { return !r.cpu; }).map(function (r) { return r.score; }));
     S.newBest = top > stats.best;
     stats.played++; if (S.newBest) stats.best = top;
     store(KEY_STATS, stats);
@@ -262,15 +425,16 @@ var FiveDice = (function () {
     }
   }
   function renderControls() {
-    var r = $('btn-roll');
-    r.textContent = 'Roll (' + S.rollsLeft + ' left)';
-    r.disabled = busy || S.over || S.rollsLeft <= 0;
-    $('btn-undo').disabled = busy || !S.undo;
-    $('banner').textContent = S.over ? 'Game over' : pname(S.cur) + "'s turn";
-    $('round-info').textContent = S.over ? '' : 'Round ' + (S.cards[S.cur].s.filter(function (v) { return v !== null; }).length + 1) + ' of 13';
+    var r = $('btn-roll'), cpu = cpuTurn();
+    r.textContent = cpu ? "Computer's turn" : 'Roll (' + S.rollsLeft + ' left)';
+    r.disabled = busy || S.over || cpu || S.rollsLeft <= 0;
+    $('btn-undo').disabled = busy || cpu || !S.undo;
+    $('banner').textContent = S.over ? 'Game over' : whose(pname(S.cur)) + ' turn';
+    $('round-info').textContent = S.over ? '' : 'Round ' + (S.cards[S.cur].s.filter(function (v) { return v !== null; }).length + (S.cpuDone ? 0 : 1)) + ' of 13';
     var h = $('hint'); h.className = '';
     if (S.over) h.textContent = 'All rounds complete.';
-    else if (!rolled()) h.textContent = 'Roll the dice to start your turn.';
+    else if (cpu) h.textContent = S.note || 'The computer is thinking.';
+    else if (!rolled()) h.textContent = (S.note ? S.note + ' ' : '') + 'Roll the dice to start your turn.';
     else if (F.jokerActive(S.cards[S.cur], S.dice)) {
       h.className = 'joker';
       h.textContent = 'Another Five of a Kind!' + (S.cards[S.cur].s[11] === 50 ? ' +100 bonus. ' : ' ') + 'Choose a highlighted category.';
@@ -292,7 +456,7 @@ var FiveDice = (function () {
   }
   function cardHTML() {
     var cats = F.CATS, P = shownP(), mine = P === S.cur && !S.over;
-    var ready = mine && rolled() && !busy, card = S.cards[P];
+    var ready = mine && rolled() && !busy && !isCpu(P), card = S.cards[P];
     var ok = ready ? F.allowed(card, S.dice) : [], joker = ready && F.jokerActive(card, S.dice);
     var T = S.cards.map(F.totals), t = T[P], h = '';
     if (S.n > 1) {
@@ -301,11 +465,11 @@ var FiveDice = (function () {
         h += '<button type="button" class="chip' + (p === S.cur && !S.over ? ' cur' : '') + (p === P ? ' view' : '') + '" data-p="' + p + '">' +
              '<span class="nm">' + esc(pname(p)) + '</span><b>' + T[p].grand + '</b></button>';
       h += '</div>';
-      if (!mine && !S.over) h += '<p class="viewing">Looking at ' + esc(pname(P)) + "'s card &middot; tap " + esc(pname(S.cur)) + ' to go back</p>';
+      if (!mine && !S.over) h += '<p class="viewing">Looking at ' + esc(whose(pname(P))) + ' card &middot; tap ' + esc(pname(S.cur)) + ' to go back</p>';
     }
     function tile(c) {
       var v = card.s[c.id], can = ok.indexOf(c.id) >= 0, cls = 'tile', num = '';
-      if (v !== null) { cls += ' done'; num = '<b class="val">' + v + '</b>'; }
+      if (v !== null) { cls += ' done' + (S.cpuDone && P === S.cur && S.cpuCat === c.id ? ' last' : ''); num = '<b class="val">' + v + '</b>'; }
       else if (can) {
         var pv = F.score(c.id, S.dice, joker);
         cls += ' pick' + (pv ? '' : ' zero'); num = '<b class="val prev">' + pv + '</b>';
@@ -334,7 +498,7 @@ var FiveDice = (function () {
     var top = Math.max.apply(null, S.results.map(function (r) { return r.score; }));
     var winners = S.results.filter(function (r) { return r.score === top; });
     if (S.n === 1) $('over-title').textContent = 'Final score: ' + top;
-    else $('over-title').textContent = winners.length > 1 ? "It's a tie!" : winners[0].name + ' wins!';
+    else $('over-title').textContent = winners.length > 1 ? "It's a tie!" : winners[0].name + (winners[0].name === 'You' ? ' win!' : ' wins!');
     var wasShown = overShown; overShown = true;
     $('over-scores').innerHTML = S.n === 1 ? '' : S.results.map(function (r) {
       return '<div class="' + (r.score === top ? 'win' : '') + '"><span>' + esc(r.name) + '</span><span>' + r.score + '</span></div>';
@@ -371,10 +535,10 @@ var FiveDice = (function () {
 
   /* ---------- settings / new game dialog ---------- */
   function openDialog(m) {
-    mode = m; pendingN = m === 'new' ? settings.n : S.n;
+    mode = m; pendingN = m === 'new' ? settings.n : people(S); pendingCpu = m === 'new' ? settings.cpu : hasCpu(S);
     $('set-title').textContent = m === 'new' ? 'New Game' : 'Settings';
     $('set-note').hidden = m === 'new';
-    $('set-note').textContent = 'Changing the number of players starts a new game.';
+    $('set-note').textContent = 'Changing the players or the computer starts a new game.';
     $('set-stats').hidden = m === 'new';
     $('btn-reset-stats').hidden = m === 'new';
     $('btn-close-settings').textContent = m === 'new' ? 'Start game' : 'Close';
@@ -387,19 +551,22 @@ var FiveDice = (function () {
     for (var n = 1; n <= 4; n++) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.dataset.n = n;
       if (n === pendingN) b.className = 'sel';
+      if (pendingCpu && n === 4) b.disabled = true; // the computer takes the fourth seat
       seg.appendChild(b);
     }
+    Array.prototype.forEach.call($('seg-cpu').children, function (b) { b.className = (b.dataset.c === '1') === pendingCpu ? 'sel' : ''; });
+    $('cpu-note').textContent = pendingCpu ? 'The computer takes its turn after ' + (pendingN === 1 ? 'yours.' : 'the players.') : 'Turn on to play against the computer.';
     var box = $('names'); box.innerHTML = '';
     for (var i = 0; i < pendingN; i++) {
       var inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 16; inp.dataset.i = i;
-      inp.placeholder = 'Player ' + (i + 1); inp.value = settings.names[i] || '';
+      inp.placeholder = pendingN === 1 && pendingCpu ? 'Your name (optional)' : 'Player ' + (i + 1); inp.value = settings.names[i] || '';
       inp.setAttribute('aria-label', 'Name of player ' + (i + 1));
       box.appendChild(inp);
     }
   }
   function closeDialog() {
     $('settings').hidden = true;
-    if (mode === 'new' || pendingN !== S.n) newGame(pendingN); else renderAll();
+    if (mode === 'new' || pendingN !== people(S) || pendingCpu !== hasCpu(S)) newGame(pendingN, pendingCpu); else { renderAll(); kickCpu(); }
   }
 
   /* ---------- wiring ---------- */
@@ -416,15 +583,20 @@ var FiveDice = (function () {
   $('btn-new').addEventListener('click', function () { openDialog('new'); });
   $('btn-settings').addEventListener('click', function () { openDialog('settings'); });
   $('btn-close-settings').addEventListener('click', closeDialog);
-  $('btn-again').addEventListener('click', function () { newGame(S.n); });
+  $('btn-again').addEventListener('click', function () { newGame(people(S), hasCpu(S)); });
   $('btn-view').addEventListener('click', function () { S.showOver = false; save(); renderOver(); });
   $('seg-players').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
     pendingN = +b.dataset.n; buildPlayers();
+  });
+  $('seg-cpu').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    pendingCpu = b.dataset.c === '1'; if (pendingCpu && pendingN > 3) pendingN = 3;
+    buildPlayers();
   });
   $('names').addEventListener('input', function (e) {
     var i = +e.target.dataset.i; settings.names[i] = e.target.value; store(KEY_SET, settings);
-    if (S && i < S.n) { renderControls(); $('card').innerHTML = cardHTML(); }
+    if (S && i < S.n && !isCpu(i)) { renderControls(); $('card').innerHTML = cardHTML(); }
   });
   $('btn-reset-stats').addEventListener('click', function () {
     stats = { played: 0, best: 0 }; store(KEY_STATS, stats);
@@ -436,7 +608,10 @@ var FiveDice = (function () {
 
   buildDice();
   var saved = load(KEY_GAME, null);
-  S = valid(saved) ? saved : fresh(settings.n);
+  S = valid(saved) ? fixCpu(saved) : fresh(settings.n, settings.cpu);
   if (S.undo && !valid(S.undo)) S.undo = null;
+  if (S.undo) fixCpu(S.undo);
+  if (!isCpu(S.cur)) S.cpuDone = false;
   renderAll();
+  kickCpu(); // a reload on the computer's turn picks it back up
 })();
