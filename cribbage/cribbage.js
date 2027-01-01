@@ -10,9 +10,9 @@ var CribCore = (function () {
   function word(n) { return n < WORDS.length ? WORDS[n] : String(n); }
   function cv(id) { var r = rankOf(id); return r === 14 ? 1 : (r >= 11 ? 10 : r); }   // counting value
   function cr(id) { var r = rankOf(id); return r === 14 ? 1 : r; }                    // run rank (ace low)
-  // Sort a hand for display: grouped by suit (spades, hearts, clubs, diamonds), ace low to king.
+  // Sort a hand for display: ace low to king, whatever the suit (suit only breaks ties: spades, hearts, clubs, diamonds).
   var SUITS = [0, 1, 3, 2];
-  function sortHand(h) { return h.sort(function (a, b) { return SUITS[suitOf(a)] - SUITS[suitOf(b)] || cr(a) - cr(b); }); }
+  function sortHand(h) { return h.sort(function (a, b) { return cr(a) - cr(b) || SUITS[suitOf(a)] - SUITS[suitOf(b)]; }); }
 
   // ---------- hand scoring (the show) ----------
   // cards: the 4 hand cards (crib: the 4 crib cards). Returns {total, items:[{pts,text,cards,run}]}.
